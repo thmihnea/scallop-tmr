@@ -1,0 +1,17 @@
+{
+    // LaTeX Workshop: Ctrl+S saves report.tex (or references.bib) and rebuilds report.pdf.
+    // The build runs `latexmk report` in this folder, so all its settings live in .latexmkrc,
+    // and running `latexmk` in a terminal gives exactly the same result.
+    "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.latex.recipe.default": "first",
+    "latex-workshop.latex.recipes": [
+        { "name": "latexmk (.latexmkrc)", "tools": ["latexmk"] }
+    ],
+    "latex-workshop.latex.tools": [
+        { "name": "latexmk", "command": "latexmk", "args": ["%DOCFILE%"], "env": {} }
+    ],
+    // Where LaTeX Workshop finds the PDF and the auxiliary files.
+    // These must match $out_dir and $aux_dir in .latexmkrc.
+    "latex-workshop.latex.outDir": "%DIR%",
+    "latex-workshop.latex.auxDir": "%DIR%/build"
+}

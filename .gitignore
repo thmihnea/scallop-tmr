@@ -1,0 +1,8 @@
+# LaTeX (auxiliary files are built in build/, see .latexmkrc)
+build/
+*.synctex.gz
+*.synctex(busy)
+
+# OS files
+.DS_Store
+Thumbs.db

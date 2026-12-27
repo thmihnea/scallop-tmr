@@ -1,0 +1,69 @@
+% !TEX root = report.tex
+% =====================================================================
+%  SCALLOP  --  milestone report
+%
+%  Build    VS Code (LaTeX Workshop) rebuilds report.pdf on every save (Ctrl+S).
+%           In a terminal, run `latexmk`. Both use the settings in .latexmkrc.
+%  Output   report.pdf sits next to this file; auxiliary files go in build/.
+%  Figures  Save them in figures/ and include them by file name only.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- page and fonts ----------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+
+% ---------- mathematics ----------
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+
+% ---------- figures and tables ----------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+
+% ---------- references and links (hyperref, then cleveref, last) ----------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\title{SCALLOP: Milestone Report}
+\author{Mihnea Morarescu}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  % TODO
+\end{abstract}
+
+\section{Introduction}
+% TODO
+This report builds on SCALLOP~\citep{ouyang2026fewstep}.
+
+\section{Background}
+% TODO
+
+\section{Progress to Date}
+% TODO
+
+% Example figure: put my-plot.pdf in figures/, then uncomment.
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=0.8\linewidth]{my-plot}
+%   \caption{Caption.}
+%   \label{fig:my-plot}
+% \end{figure}
+
+\section{Next Steps}
+% TODO
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
