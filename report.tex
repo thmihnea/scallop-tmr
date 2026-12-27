@@ -1,68 +1,314 @@
 % !TEX root = report.tex
 % =====================================================================
-%  SCALLOP  --  milestone report
+%  Technical Milestone Report
+%  Scalable Likelihood Estimation in Flow-Based Generative Models
 %
+%  Format   One column, 12pt font, single line spacing, 2.5cm margins all round.
 %  Build    VS Code (LaTeX Workshop) rebuilds report.pdf on every save (Ctrl+S).
 %           In a terminal, run `latexmk`. Both use the settings in .latexmkrc.
 %  Output   report.pdf sits next to this file; auxiliary files go in build/.
 %  Figures  Save them in figures/ and include them by file name only.
+%           The text is 6.30in (16cm) wide: a matplotlib figure saved with
+%           figsize=(6.30, h) is shown at its true size, so its text matches the page.
 % =====================================================================
-\documentclass[11pt,a4paper]{article}
+\documentclass[12pt,a4paper]{article}
 
 % ---------- page and fonts ----------
-\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}   % real underscore and < > glyphs in code
 \usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
 \usepackage{microtype}
 
 % ---------- mathematics ----------
 \usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mleftright}\mleftright   % \left( \right) without the extra space after p, \log, ...
 
-% ---------- figures and tables ----------
+% ---------- lists, tables, colour ----------
+\usepackage{enumitem}
+\usepackage{xcolor}
+\colorlet{accent}{blue!50!black}   % links and the code-listing rule; everything else is black
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[group-digits=none]{siunitx}   % S columns: numbers aligned on the decimal point, printed as written
+
+% ---------- figures and boxes ----------
 \usepackage{graphicx}
 \graphicspath{{figures/}}
-\usepackage[labelfont=bf,font=small]{caption}
-\usepackage{subcaption}
-\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{float}   % [H]: place figures exactly where written
+\usepackage[labelfont=bf,font=normalsize,justification=centering]{caption}   % bold "Figure 1:" / "Table 1:", centred, 12pt
+\usepackage{subcaption}               % Figure 1a, 1b
+\captionsetup[sub]{font=normalsize}   % 12pt too
 
-% ---------- references and links (hyperref, then cleveref, last) ----------
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage{xcolor}
-\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
-\usepackage[capitalise,noabbrev]{cleveref}
+% ---------- pseudocode ----------
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
-\title{SCALLOP: Milestone Report}
-\author{Mihnea Morarescu}
-\date{\today}
+% ---------- code listings ----------
+\usepackage[varqu]{zi4}   % Inconsolata for all monospaced text (has a bold weight)
+\usepackage{listings}
+\lstdefinestyle{report}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,   % 10pt: about 88 characters fit on a line
+  keywordstyle=\color{blue!60!black}\bfseries,
+  keywordstyle={[2]\color{violet!80!black}},   % built-ins such as range
+  deletekeywords={[2]sum},                     % so np.sum is not highlighted
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{red!60!black},
+  backgroundcolor=\color{blue!4},
+  frame=leftline, framerule=1.5pt, rulecolor=\color{accent},
+  framesep=6pt, xleftmargin=7.5pt,
+  aboveskip=0pt, belowskip=0pt, abovecaptionskip=7pt, belowcaptionskip=0pt,
+  columns=flexible, keepspaces=true, showstringspaces=false,
+  breaklines=true, breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  tabsize=4,
+  captionpos=b,
+}
+\lstset{style=report}
 
+% ---------- one spacing standard for every figure, table and listing ----------
+\setlength{\topskip}{8.2pt}           % first baseline of a page: the height of a capital letter, so text starts at the margin
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}       % float -> text below it
+\setlength{\floatsep}{14pt plus 2pt minus 2pt}           % float -> float below it
+\captionsetup[figure]{skip=7pt}       % figure, table or listing -> its caption
+\captionsetup[table]{skip=7pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}          % text above -> table or listing placed in the text
+\newlength{\intextbelow}\setlength{\intextbelow}{4pt}    % its caption -> text below (\parskip is added on top)
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep   % [H]: \intextsep above, \intextbelow below
+  \if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+  \box\@currbox\vskip\intextbelow\relax}
+% a listing placed in the text: an unbreakable box with the same space around it as an [H] table
+\newsavebox\codebox
+\lstnewenvironment{codeblock}[1][]
+  {\endgraf\vskip\intextsep\setbox\codebox\vbox\bgroup\hsize\columnwidth\@parboxrestore\lstset{#1}}
+  {\egroup\box\codebox\vskip\intextbelow\relax}
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt plus 2pt}   % figure-only pages: stack figures at the top
+\makeatother
+
+% ---------- citations ----------
+\usepackage[square,numbers]{natbib}
+\setlength{\bibsep}{0.25em}
+\renewcommand{\bibfont}{\raggedright}
+
+% ---------- section spacing ----------
+\usepackage{titlesec}
+
+% ---------- links (load last) ----------
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+
+% ---------- spacing: single line spacing, no indents, space between paragraphs ----------
+\linespread{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em plus 0.2em minus 0.05em}
+\setlist{itemsep=0.3em,topsep=0.3em}
+\setlength{\emergencystretch}{3em}   % avoids overfull lines
+\usepackage{etoolbox}
+\appto\normalsize{%   the same space above and below every displayed equation
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 1pt}\setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 1pt}\setlength{\belowdisplayshortskip}{6pt plus 2pt minus 1pt}}
+\setlength{\lineskiplimit}{-2pt}   % small bumps from inline scripts do not open up the line spacing
+% \hyphenation{Langevin}   % words that must never be split (e.g. names): list them here
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000   % no single line of a paragraph alone at the bottom or top of a page
+
+% ---------- headings ----------
+%   \section{Title}      1    Title
+%   \subsection{Title}   1.1  Title      use as many as needed, in any section
+%   \subsubsection{Title}   1.1.1  Title
+%                        add \label{sec:name} after any of them, then Section~\ref{sec:name}
+%   \unnumbered{Title}   no number, but listed in the PDF bookmarks (used for the references)
+%   \textbf{Run-in.}     house style: paragraphs open with a bold run-in heading
+\titleformat{\section}{\normalfont\Large\bfseries\filright}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{2ex plus .5ex minus .2ex}{0.6ex}
+\titleformat{\subsection}{\normalfont\large\bfseries\filright}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .3ex minus .2ex}{0.3ex}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\filright}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\subsubsection}{0pt}{0.8ex plus .2ex minus .1ex}{0.1ex}
+\titlespacing*{\paragraph}{0pt}{0pt}{1em}   % \paragraph: only the normal \parskip above it
+\newcommand{\unnumbered}[1]{\section*{\phantomsection#1}\addcontentsline{toc}{section}{#1}}
+\renewcommand{\bibsection}{\unnumbered{\refname}}
+
+% ---------- theorem environments (one shared counter) ----------
+\theoremstyle{plain}        % italic body
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}   % upright body
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}       % italic heading, upright body
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------- coloured boxes ----------
+% Section summary box:  \begin{idea} ... \end{idea}
+\newtcolorbox{idea}{enhanced,colback=blue!4,colframe=blue!4,boxrule=0pt,arc=2pt,
+  left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=8pt,after skip=10pt,
+  before upper={\textbf{In short.}\ }}
+% Warning box:  \begin{pitfall} ... \end{pitfall}
+\newtcolorbox{pitfall}{enhanced,colback=orange!8,colframe=orange!8,boxrule=0pt,arc=2pt,
+  left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=8pt,after skip=10pt,
+  before upper={\textbf{Common pitfall.}\ }}
+
+% ---------- drafting ----------
+% \todo{...} is a paragraph-long grey placeholder. Each one leaves a warning in the log,
+% so the Problems panel lists every unfinished section. None should remain in the submission.
+\newcommand{\todo}[1]{\PackageWarning{report}{Unfinished placeholder}%
+  \par{\raggedright\leavevmode\color{black!50}\textsf{[To do]}\ #1\par}}
+
+% ---------- notation ----------
+% Convention: vectors, matrices and vector fields bold; scalars not.
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\dd}{\mathrm{d}}            % upright d in integrals: \dd x
+% bold vectors (add more as needed)
+\newcommand{\va}{\mathbf{a}}  \newcommand{\vb}{\mathbf{b}}  \newcommand{\vc}{\mathbf{c}}
+\newcommand{\ve}{\mathbf{e}}  \newcommand{\vf}{\mathbf{f}}  \newcommand{\vg}{\mathbf{g}}
+\newcommand{\vs}{\mathbf{s}}  \newcommand{\vt}{\mathbf{t}}
+\newcommand{\vu}{\mathbf{u}}  \newcommand{\vv}{\mathbf{v}}  \newcommand{\vw}{\mathbf{w}}
+\newcommand{\vx}{\mathbf{x}}  \newcommand{\vy}{\mathbf{y}}  \newcommand{\vz}{\mathbf{z}}
+\newcommand{\vB}{\mathbf{B}}  \newcommand{\vX}{\mathbf{X}}  \newcommand{\vY}{\mathbf{Y}}
+\newcommand{\vU}{\mathbf{U}}  \newcommand{\vZ}{\mathbf{Z}}
+\newcommand{\vzero}{\mathbf{0}} \newcommand{\vone}{\mathbf{1}}
+\newcommand{\vmu}{\boldsymbol{\mu}} \newcommand{\veps}{\boldsymbol{\varepsilon}}
+\newcommand{\vtheta}{\boldsymbol{\theta}}
+% bold matrices
+\newcommand{\mA}{\mathbf{A}}  \newcommand{\mB}{\mathbf{B}}  \newcommand{\mC}{\mathbf{C}}
+\newcommand{\mJ}{\mathbf{J}}  \newcommand{\mU}{\mathbf{U}}  \newcommand{\mV}{\mathbf{V}}  \newcommand{\mQ}{\mathbf{Q}}
+\newcommand{\mI}{\mathbf{I}}  \newcommand{\mId}{\mathbf{I}_d}
+\newcommand{\mSigma}{\boldsymbol{\Sigma}}
+% generative modelling
+\newcommand{\grad}{\nabla_{\vx}}              % gradient with respect to x
+\newcommand{\KL}{D_{\mathrm{KL}}}
+% operators
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% ---------- title ----------
+\newcommand{\reporttitle}{Scalable Likelihood Estimation in\texorpdfstring{\\}{ }Flow-Based Generative Models}
+\newcommand{\reportauthor}{Mihnea-Theodor Morarescu}
+\newcommand{\reporttype}{Technical Milestone Report}
+\hypersetup{pdftitle={\reporttitle}, pdfsubject={\reporttype}, pdfauthor={\reportauthor}}
+
+% Title block, all in small capitals:
+%                   Report Title                    (large, centred)
+%   Author ............................ Report type
+%   ----------------------------------------------- (thin rule)
+\renewcommand{\maketitle}{{%
+  \setlength{\parskip}{0pt}%
+  {\centering\LARGE\scshape \reporttitle\par}%
+  \vspace{0.9em}%
+  {\scshape \reportauthor\hfill \reporttype\par}%
+  \vspace{0.5em}%
+  \hrule height 0.4pt
+  \vspace{1em}%
+  \suppressfloats[t]}}   % no figure above the title
+
+% =====================================================================
 \begin{document}
 \maketitle
 
-\begin{abstract}
-  % TODO
-\end{abstract}
-
+% =====================================================================
 \section{Introduction}
-% TODO
-This report builds on SCALLOP~\citep{ouyang2026fewstep}.
+\label{sec:introduction}
+% =====================================================================
 
-\section{Background}
-% TODO
+Continuous normalising flows (CNFs) \citep{chen2018,grathwohl2019} are generative models that learn a velocity field which transports noise to data. Flow matching \citep{lipman2023} is a method that makes them simple to train. In principle, these models can provide both new synthetic samples and the exact likelihood of each one. In reality, however, computing the likelihood of a sample is extremely expensive, as it requires integrating the divergence of the velocity field along the sample's entire trajectory. Two recent methods, FALCON \citep{rehman2026} and F2D2 \citep{ai2026}, reduce the number of steps needed, but each has an issue. FALCON must compute a full Jacobian at every step, which is slow in high dimensions, while F2D2 is trained using Hutchinson's trace estimator \citep{hutchinson1989}, which is noisy.
 
-\section{Progress to Date}
-% TODO
+This research project is supervised by Prof.\ José Miguel Hernández-Lobato and carried out in collaboration with RuiKang OuYang. It continues the work on SCALLOP (Scalable Likelihood Distillation of Flow Maps) \citep{ouyang2026}, introduced at NeurIPS 2026. SCALLOP distils a pretrained flow matching model into a single deep neural network that generates samples together with their log-likelihoods in only a few steps, and completely avoids computing divergences or using noisy trace estimators. The main goals of this project are:
+
+\begin{enumerate}
+  \item \textbf{Theory.} Understanding CNFs, flow matching and flow maps, and how to use them to simplify training, sampling and likelihood evaluation.
+  \item \textbf{Likelihood accuracy.} Increasing the accuracy of likelihood estimation in flow-based generative models such as SCALLOP.
+  \item \textbf{Sampling molecules.} Using these likelihoods to sample molecules from their equilibrium distribution, known as the Boltzmann distribution. The dataset used in training is obtained from short molecular dynamics simulations, which may visit some molecular shapes too often or too rarely. A model trained on such a dataset may inherit this bias, so we use the likelihoods to fine-tune it, and test this on peptides of increasing size.
+\end{enumerate}
+
+% =====================================================================
+\section{Motivation}
+\label{sec:motivation}
+% =====================================================================
+
+There are many applications that rely not only on new samples, but also on the likelihood of each one. For example, in drug discovery, how strongly a drug binds to a protein depends on the shapes that the molecules take and how probable each shape is. Molecular dynamics simulations can estimate this, but they use time steps of a few femtoseconds, while changes in shape may take microseconds or longer, which makes them extremely slow. Boltzmann generators \citep{noe2019} instead use a generative model to produce samples directly, which are then reweighted using their likelihoods so that they follow the Boltzmann distribution. For this to work well, the likelihoods must be both accurate and cheap to compute. Likelihoods are also useful in image generation, where they may be used to compare and fine-tune models \citep{ai2026}. In this project, however, we focus on molecules.
+
+% =====================================================================
+\section{Flow Matching}
+\label{sec:flow-matching}
+% =====================================================================
+
+Flow matching is a method used for generating new samples from a distribution when we only have access to samples from it. We start from random noise and gradually move it until it looks like the data. We fix a time scale $t \in [0, 1]$ and impose that at $t = 0$ we have pure noise, $\vx_0 \sim \Normal(\vzero, \mI)$, and that at $t = 1$ we have data, $\vx_1 \sim p_{\mathrm{data}}$, where $p_{\mathrm{data}}$ is the distribution we aim to learn. For $0< t < 1$, each sample $\vx_t \in \R^d$ satisfies the ordinary differential equation (ODE)
+\begin{equation}
+  \frac{\dd\vx_t}{\dd t} = \vv_t(\vx_t),
+  \label{eq:ode}
+\end{equation}
+where $\vv_t$ is the velocity field. If we can find this field, generating a new sample is done by drawing noise and numerically integrating the ODE. The velocity field is parametrised using a neural network $\vv_{\vtheta}(\vx, t)$ with parameters $\vtheta$, giving us a CNF. To train the network, we need examples of how noise should move towards data. We build them using a stochastic interpolant, which is a path that starts at a noise sample $\vx_0$ and ends at a data sample $\vx_1$. The simplest possible interpolant is the straight line
+\begin{equation}
+  \vx_t = (1 - t)\,\vx_0 + t\,\vx_1.
+  \label{eq:interpolant}
+\end{equation}
+More general schedules such as $\vx_t = \alpha_t\vx_0 + \gamma_t\vx_1$ are possible, but we restrict ourselves to the linear one. The velocity along this line is constant and equal to $\vx_1 - \vx_0$. Figure~\ref{fig:flow-matching} shows the velocity field that a small network learns from many such lines.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{flow-matching}
+  \caption{A flow matching model trained on a one-dimensional example, with samples starting as noise (left) and following the paths until they match the data (right)}
+  \label{fig:flow-matching}
+\end{figure}
+
+However, many lines can cross the same point $\vx$ at the same time $t$, each with a different velocity, while the velocity field must give a single answer. Therefore, we take the average velocity of all the lines that pass through that point,
+\begin{equation}
+  \vv_t(\vx) = \E\left[\vx_1 - \vx_0 \mid \vx_t = \vx\right].
+  \label{eq:velocity}
+\end{equation}
+It can be shown that following this average correctly turns noise into data \citep{lipman2023}. This is why the paths in Figure~\ref{fig:flow-matching} are curved, although each individual line is straight. To train the network, we regress onto the velocities of the individual lines, by minimising
+\begin{equation}
+  \mathcal{L}(\vtheta) = \E_{t, \vx_0, \vx_1}\left\lVert \vv_{\vtheta}(\vx_t, t) - (\vx_1 - \vx_0) \right\rVert^2,
+  \label{eq:fm-loss}
+\end{equation}
+where $t$ is drawn uniformly from $[0, 1]$. Once the network is trained, a new sample may be generated by drawing $\vx_0 \sim \Normal(\vzero, \mI)$ and solving \eqref{eq:ode} from $t = 0$ to $t = 1$ using small Euler steps, $\vx_{t + h} = \vx_t + h\,\vv_{\vtheta}(\vx_t, t)$, where $h$ is the step size.
+
+% =====================================================================
+\section{SCALLOP}
+\label{sec:scallop}
+% =====================================================================
+
+\todo{Complete later.}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+% =====================================================================
+
+\todo{Complete later.}
 
 % Example figure: put my-plot.pdf in figures/, then uncomment.
 % \begin{figure}[t]
 %   \centering
-%   \includegraphics[width=0.8\linewidth]{my-plot}
+%   \includegraphics[width=\textwidth]{my-plot}
 %   \caption{Caption.}
 %   \label{fig:my-plot}
 % \end{figure}
 
-\section{Next Steps}
-% TODO
+% =====================================================================
+\section{Future Work}
+\label{sec:future-work}
+% =====================================================================
 
+\todo{Complete later.}
+
+% =====================================================================
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
