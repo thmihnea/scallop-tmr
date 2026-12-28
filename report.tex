@@ -245,7 +245,7 @@ SCALLOP (Scalable Likelihood Distillation of Flow Maps) \citep{ouyang2026}, intr
 
 Many applications rely on both new samples and the likelihood of each one. For example, in drug discovery, how strongly a drug binds to a protein depends on the shapes that the molecules take and how probable each shape is. Molecular dynamics simulations can estimate this, but they use time steps of a few femtoseconds, while changes in shape may take microseconds or longer, which makes them extremely slow and expensive. Boltzmann generators \citep{noe2019} instead use a generative model to produce samples directly, which are then reweighted using their likelihoods so that they follow the Boltzmann distribution. For this to work well, the likelihoods must be both accurate and cheap to compute.
 
-The training data represent a second problem. They come from short simulations, which may visit some shapes too often or too rarely, and the model automatically inherits this bias. As we show in Section~\ref{sec:fine-tuning}, accurate likelihoods can also help us correct it.
+The training data represent a second problem.\footnote{We train on the Hugging Face dataset \href{https://huggingface.co/datasets/transferable-samplers/sequential-boltzmann-generators-data}{transferable-samplers/sequential-boltzmann-generators-data}.} They come from short simulations, which may visit some shapes too often or too rarely, and the model automatically inherits this bias. As we show in Section~\ref{sec:fine-tuning}, accurate likelihoods can also help us correct it.
 
 % =====================================================================
 \section{Flow Matching}
@@ -406,7 +406,7 @@ This only works if the jumps are invertible, as otherwise $\tilde{\vx}_0$ is not
   \label{fig:backward-jumps}
 \end{figure}
 
-Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best model by far. With only 10k extra steps, it beats every model in Table~\ref{tab:cycle} on all three distances, even those trained for 200k steps. Compared to the original SCALLOP, E-$W_2$ is $26\%$ lower, T-$W_2$ is $46\%$ lower and TICA-$W_2$ is $71\%$ lower (Table~\ref{tab:fine-tuning}). The bias is also largely gone (Figure~\ref{fig:ramachandran}, top): shapes with $\varphi > 0$ were too frequent, and are now much closer to the test set.
+Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best model by far. With only 10k extra steps, it beats every model in Table~\ref{tab:cycle} on all three distances, even those trained for 200k steps. Compared to the original SCALLOP, E-$W_2$ is $26\%$ lower, T-$W_2$ is $46\%$ lower and TICA-$W_2$ is $71\%$ lower (Table~\ref{tab:fine-tuning}). The bias is also largely gone (Figure~\ref{fig:ramachandran}, top left): shapes with $\varphi > 0$ were too frequent, and are now much closer to the test set.
 
 \begin{table}[H]
   \centering
@@ -420,56 +420,52 @@ Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best mod
     \midrule
     Ace-A-Nme & 0.932 & 0.734 & 0.318 & 0.739 & 0.857 & 0.496 & \textbf{0.688} & \textbf{0.216} & \textbf{0.170} \\
     AAA                & 0.773 & \textbf{0.160} & 0.413 & \textbf{0.671} & 0.160 & \textbf{0.377} & 0.685 & 0.161 & 0.397 \\
+    Ace-AAA-Nme & 1.940 & \textbf{0.835} & \textbf{0.668} & 1.962 & 0.869 & 0.879 & \textbf{1.518} & 0.870 & 0.962 \\
+    AAAAAA      & 1.601 & \textbf{0.368} & \textbf{1.453} & 0.724 & 0.648 & 2.165 & \textbf{0.481} & 0.758 & 1.636 \\
     \bottomrule
   \end{tabular}
-  \caption{Results on the two test sets after MALA-1024, all with exponential weights}
+  \caption{Results on the four test sets after MALA-1024, all with exponential weights}
   \label{tab:fine-tuning}
 \end{table}
 
 \begin{figure}[H]
   \centering
   \includegraphics{ramachandran}
-  \caption{The torsion angles $\varphi$ and $\psi$ after MALA-1024, with the percentage of samples where $\varphi > 0$, for Ace-A-Nme (top) and AAA (bottom)}
+  \caption{The torsion angles $\varphi$ and $\psi$ after MALA-1024, with the percentage where $\varphi > 0$}
   \label{fig:ramachandran}
 \end{figure}
 
-We then repeated the experiment on AAA, a larger peptide with $33$ atoms. As Table~\ref{tab:fine-tuning} shows, the fine-tuned model again beats the original SCALLOP in E-$W_2$ and T-$W_2$, with a similar TICA-$W_2$. This time, however, the gain comes from square sampling rather than from fine-tuning. This is because the bias is now reversed (Figure~\ref{fig:ramachandran}, bottom): shapes with $\varphi > 0$ make up only $0.01\%$ of the training set, but $0.9\%$ of the test set, and neither model generates them, as they are almost never seen during training.
+We then repeated the experiment on AAA, a larger peptide with $33$ atoms. As Table~\ref{tab:fine-tuning} shows, the fine-tuned model again beats the original SCALLOP in E-$W_2$ and T-$W_2$, with a similar TICA-$W_2$. This time, however, the gain comes from square sampling rather than from fine-tuning. This is because the bias is now reversed (Figure~\ref{fig:ramachandran}, bottom left): shapes with $\varphi > 0$ make up only $0.01\%$ of the training set, but $0.9\%$ of the test set, and neither model generates them, as they are almost never seen during training.
+
+We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ atoms). Their training sets are already close to their test sets (Figure~\ref{fig:ramachandran}, right), so there is little bias to remove, and fine-tuning only improves on the original SCALLOP in E-$W_2$ (Table~\ref{tab:fine-tuning}).\footnote{The full results of all our training runs are available at \href{https://github.com/thmihnea/scallop-tmr/blob/main/results.pdf}{github.com/thmihnea/scallop-tmr}.} The key observation is that fine-tuning works for its own purpose, which is to remove the bias, but the larger peptides do not exhibit biases in the same way as Ace-A-Nme. Even so, it still improves the energies: compared to the original SCALLOP, E-$W_2$ is $22\%$ lower for Ace-AAA-Nme and $70\%$ lower for AAAAAA.
 
 % =====================================================================
 \section{Future Work}
 \label{sec:future-work}
 % =====================================================================
 
-Our fine-tuning is off-policy because the model only learns from a fixed training set. We can tell it which of the shapes it has already seen matter more, but never show it a new one. AAA is where this breaks down: shapes with $\varphi > 0$ are almost absent from its training set, so the model never learns that this region exists.
+The next step is to fix the likelihood of the fine-tuned model, which is still problematic. To avoid the divergence in \eqref{eq:log-density}, SCALLOP uses the identity
+\begin{equation}
+  \frac{\dd}{\dd t}\log p_t(\vx_t) = \nabla\log p_t(\vx_t)\cdot\vv_t(\vx_t) + \partial_t\log p_t(\vx_t),
+  \label{eq:identity}
+\end{equation}
+where the terms in $\log p_t$ are estimated from the training data. This only gives the correct likelihood if the velocity $\vv_t$ that we use is exactly the one that generates $p_t$. Fine-tuning breaks this assumption, since the model now has a new velocity $\vu_t(\vx) = \vu_{\vtheta}(\vx, t, t)$, which generates a new distribution $q_t$. We therefore need the same identity for $q_t$,
+\begin{equation}
+  \frac{\dd}{\dd t}\log q_t(\vx_t) = \nabla\log q_t(\vx_t)\cdot\vu_t(\vx_t) + \partial_t\log q_t(\vx_t),
+  \label{eq:identity-fine-tuned}
+\end{equation}
+where $\log p_t$ and its derivatives are replaced by those of $\log q_t$, and $\vv_t$ is replaced by $\vu_t$.
 
-We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ atoms). Their training sets are already close to their test sets (Figure~\ref{fig:ramachandran-larger}), so there is little bias to remove, and fine-tuning only improves on the original SCALLOP in E-$W_2$ (Table~\ref{tab:larger}).\footnote{The full results of all our training runs are available at \href{https://github.com/thmihnea/scallop-tmr/blob/main/results.pdf}{github.com/thmihnea/scallop-tmr}.}
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{@{}l@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
-    \toprule
-    & \multicolumn{3}{c@{\hspace{12pt}}}{Original SCALLOP $\downarrow$} & \multicolumn{3}{c@{\hspace{12pt}}}{\texttt{square-no-cycle} $\downarrow$} & \multicolumn{3}{c}{Fine-tuned $\downarrow$} \\
-    \cmidrule(r{12pt}){2-4}\cmidrule(r{12pt}){5-7}\cmidrule{8-10}
-    Peptide & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
-    \midrule
-    Ace-AAA-Nme & 1.940 & \textbf{0.835} & \textbf{0.668} & 1.962 & 0.869 & 0.879 & \textbf{1.518} & 0.870 & 0.962 \\
-    AAAAAA      & 1.601 & \textbf{0.368} & \textbf{1.453} & 0.724 & 0.648 & 2.165 & \textbf{0.481} & 0.758 & 1.636 \\
-    \bottomrule
-  \end{tabular}
-  \caption{Results on the two larger test sets after MALA-1024, all with exponential weights}
-  \label{tab:larger}
-\end{table}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics{ramachandran-larger}
-  \caption{The same plots for the two larger peptides}
-  \label{fig:ramachandran-larger}
-\end{figure}
+Our fine-tuning is also off-policy because the model only learns from a fixed training set. We can tell it which of the shapes it has already seen matter more, but never show it a new one. AAA is where this breaks down: shapes with $\varphi > 0$ are almost absent from its training set, so the model never learns that this region exists.
 
 We plan to replace this with on-policy reinforcement learning, where the model learns from its own samples, rewarded by $\log w(\vx)$, which is high for shapes that it generates too rarely. This reward comes from the energy, not the data, so the model is no longer limited by what it was shown, which may overcome the failure above. The challenge is to stop it collapsing onto a few shapes. We will test this on the peptides above, then on larger ones.
+
+% =====================================================================
+\section{Risk Assessment}
+\label{sec:risk-assessment}
+% =====================================================================
+
+This project is entirely computational, so its only risk is that of extended periods of computer use, which can cause eye strain, back and neck pain, and repetitive strain injury. We reduce it by taking regular breaks and by using a well-adjusted chair, desk and screen.
 
 % =====================================================================
 \bibliographystyle{unsrtnat}
