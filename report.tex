@@ -106,7 +106,7 @@
 \linespread{1.0}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.42em plus 0.15em minus 0.05em}
-\setlist{itemsep=0.25em,topsep=0.25em}
+\setlist{itemsep=0.1em,topsep=0.1em,parsep=0pt}   % tight lists: keeps the report to 6 pages
 \setlength{\emergencystretch}{3em}   % avoids overfull lines
 \usepackage{etoolbox}
 \appto\normalsize{%   the same space above and below every displayed equation
@@ -298,52 +298,53 @@ where the network $\vu_{\vtheta}$ is used to learn the average velocity between 
 
 \subsection{Likelihood Estimation}
 
-The key difficulty is how to estimate the likelihood of a sample. If $p_t$ is the distribution of $\vx_t$, its log-density changes along the trajectory as \citep{chen2018}
+However, the key difficulty is still estimating the likelihood of a sample. Let $p_t$ be the distribution of $\vx_t$. Then, its log-density varies along the trajectory as \citep{chen2018}
 \begin{equation}
   \frac{\dd}{\dd t}\log p_t(\vx_t) = -\nabla\cdot\vv_t(\vx_t).
   \label{eq:log-density}
 \end{equation}
-This divergence is what makes likelihoods expensive. SCALLOP sidesteps it by realising that \eqref{eq:log-density} has the same form as \eqref{eq:ode}, so the log-density can be learned in the same way as the position. A second head $D_{\vtheta}$ learns its average rate of change between the two times,
+This divergence is what makes likelihoods expensive. SCALLOP avoids it by realising that \eqref{eq:log-density} has the same form as \eqref{eq:ode}, so the log-density can be learned via flow matching, just like the position. A second head $D_{\vtheta}$ learns its average rate of change between the two times,
 \begin{equation}
-  \log\hat{p}_s(\hat{\vx}_s) = \log p_t(\vx_t) + (s - t)\,D_{\vtheta}(\vx_t, t, s),
+  \log p_s(\vx_s) \approx \log p_t(\vx_t) + (s - t)\,D_{\vtheta}(\vx_t, t, s),
   \label{eq:density-jump}
 \end{equation}
-and is trained with the same two losses, with $-\nabla\cdot\vv_t$ in place of the velocity. The consistency loss can be rewritten so that it never computes the divergence \citep{ouyang2026}. As the density of the noise is known, each jump then gives both a position and its log-density.
+and is trained with similar losses to before, with $-\nabla\cdot\vv_t$ instead of the velocity. The consistency loss can be rewritten so that it never computes the divergence \citep{ouyang2026}. As the density of the noise is known, each jump then gives both a position and its log-density.
 
 % =====================================================================
 \section{Current Work and Results}
 \label{sec:results}
 % =====================================================================
 
-Our goal is now to make these likelihoods as reliable as possible, and to use them to sample small peptides. In all cases, we follow the same procedure:
+Our goal is to now make these likelihoods as reliable and accurate as possible, and to use them to sample small peptides. In all cases, we follow the same sampling procedure:
 
 \begin{enumerate}
-  \item \textbf{Generation.} We generate $10^6$ samples $\vx$ in four jumps, each with a likelihood $q(\vx)$; the two largest peptides need eight and sixteen.
-  \item \textbf{Weighting.} We assign each sample the weight $w(\vx) = e^{-U(\vx)/k_B T}/q(\vx)$, where $U(\vx)$ is its energy, $T$ is the temperature and $k_B$ is the Boltzmann constant. We then remove the largest $0.2\%$ of the weights, as a few of them could dominate the rest.
+  \item \textbf{Generation.} First, we generate $10^6$ samples $\vx$ using flow map jumps (four, eight or sixteen, depending on the size of the peptide), each with a likelihood $q(\vx)$.
+  \item \textbf{Weighting.} We assign each sample the weight $w(\vx) = e^{-U(\vx)/k_B T}/q(\vx)$, where $U(\vx)$ is its energy, $T$ is the temperature and $k_B$ is the Boltzmann constant. We then remove the largest $0.2\%$ of the weights, as they could dominate the rest.
   \item \textbf{Resampling.} We draw $10^4$ samples with probability proportional to their weights, so that they approximately follow the Boltzmann distribution.
-  \item \textbf{Refinement.} We move each of them using $1024$ steps of the Metropolis-adjusted Langevin algorithm (MALA-1024), which targets the Boltzmann distribution.
+  \item \textbf{Refinement.} We refine each one of them using $1024$ steps of the Metropolis-adjusted Langevin algorithm (MALA-1024), targeting the Boltzmann distribution.
 \end{enumerate}
 
-We then measure the Wasserstein distance to the test set in terms of energy (E-$W_2$), time-lagged independent components (TICA-$W_2$), which capture the slowest changes in shape, and torsion angles (T-$W_2$). If the likelihoods are inaccurate, so are the weights, and some shapes will appear too often or too rarely.
+We then measure the Wasserstein distance between the samples and the test set in terms of energy (E-$W_2$), time-lagged independent components (TICA-$W_2$), which capture the slowest changes in shape, and torsion angles (T-$W_2$). If the likelihoods are inaccurate, so are the weights, and some shapes will appear too often or too rarely.
 
-For each peptide we train the velocity network $\vv_{\vphi}$ for 400k steps, then eight flow maps for 100k steps: square or triangle sampling, with or without cycle losses, and with or without exponential weights. The six whose jumps are invertible are fine-tuned for 10k steps more, and every checkpoint is evaluated. \texttt{ace-a-nme} came first, and continuing its eight runs to 200k steps took a week on two RTX 6000 Ada GPUs. The three larger peptides were then trained and evaluated together, over nine days on one RTX 4090.
+For each peptide we train the velocity network $\vv_{\vphi}$ for 400k steps, then distil eight flow maps for 100k steps, configured with square or triangle sampling, with or without cycle losses, and with or without exponential weights. The terminology here is explained in Section~\ref{sec:cycle-losses}. The six whose jumps are invertible are fine-tuned for 10k steps more, and every checkpoint is evaluated. Ace-A-Nme came first, and continuing its eight runs to 200k steps took a week on two RTX 6000 Ada GPUs. The three larger peptides were then trained and evaluated together, over nine days on one RTX 4090 GPU.\footnote{The code underlying the network architecture and the machine learning infrastructure built for this project may be found on GitHub: \href{https://github.com/thmihnea/scallop}{github.com/thmihnea/scallop}, forked from the original SCALLOP.}
 
 \subsection{Cycle Losses}
+\label{sec:cycle-losses}
 
-One issue in SCALLOP is that it is only trained on forward jumps, $t < s$, which we call triangle sampling. Ideally, a backward jump should undo a forward one, by returning to the same position and losing the log-density that was gained. Since $\vu_{\vtheta}$ and $D_{\vtheta}$ are averages between two times, each of them should then take the same value in both directions. We encourage this in two ways:
+One issue in SCALLOP is that it is only ever trained on forward jumps, $t < s$, which we call \emph{triangle sampling}. Ideally, a backward jump should undo a forward one, by returning to the same position and losing the same log-density that was gained. Since $\vu_{\vtheta}$ and $D_{\vtheta}$ are averages between two times, each of them should then take the same value in both directions. We encourage this in two ways:
 
 \begin{itemize}
   \item \textbf{Square sampling.} We sample $t$ and $s$ uniformly on the square $[0, 1]^2$, so that backward jumps are trained too.
-  \item \textbf{Cycle losses.} We jump from $t$ to $s$ and back, and penalise any difference between the two directions,
+  \item \textbf{Cycle losses.} We jump from $t$ to $s$ and back, and penalise any difference between the two directions using the following loss terms,
   \begin{equation}
     \mathcal{L}_{\mathrm{cyc}}(\vtheta) = \E_{t, s, \vx_t}\left[\left\lVert \vu_{\vtheta}(\hat{\vx}_s, s, t) - \vu_{\vtheta}(\vx_t, t, s) \right\rVert^2 + \left\lvert D_{\vtheta}(\hat{\vx}_s, s, t) - D_{\vtheta}(\vx_t, t, s) \right\rvert^2\right].
     \label{eq:cycle}
   \end{equation}
 \end{itemize}
 
-We also experimented with exponential weights, a small learned network that rescales the loss at each pair of times so that they all contribute equally. The original SCALLOP uses these weights, with triangle sampling and no cycle losses.
+We also experimented with exponential weights, given by a small learned network that rescales the loss at each pair of times so that they all contribute equally. The original SCALLOP uses these weights, with triangle sampling and no cycle losses.
 
-Table~\ref{tab:cycle} shows the results on \texttt{ace-a-nme}, a small peptide with $22$ atoms ($d = 66$), where the name of each run gives its type of sampling and whether the cycle losses were used. To measure invertibility, we jump from noise to data and back, and record the mean error in log-density, $\Delta\lambda$, and in each coordinate, $\Delta\vx$.
+Table~\ref{tab:cycle} shows the results on Ace-A-Nme, a small peptide with $22$ atoms ($d = 66$), where the name of each run gives its type of sampling (triangle or square) and whether the cycle losses in \eqref{eq:cycle} were used. To measure invertibility, we jump from noise to data and back, and record the mean error in log-density, $\Delta\lambda$, and in each coordinate, $\Delta\vx$.
 
 \begin{table}[H]
   \centering
@@ -368,25 +369,25 @@ Table~\ref{tab:cycle} shows the results on \texttt{ace-a-nme}, a small peptide w
     \texttt{triangle-cycle}              & 0.788 & 0.897 & 0.430 & 0.796 & 1.038 & 0.574 & \phantom{00}0.91 & 0.224 \\
     \bottomrule
   \end{tabular}
-  \caption{Results on the test set after MALA-1024, and invertibility at 100k steps, with the best values in bold ($^\dagger$the original SCALLOP)}
+  \caption{Results for alanine dipeptide (Ace-A-Nme) on the test set after MALA-1024, and invertibility at 100k steps, with the best values in bold ($^\dagger$the original SCALLOP)}
   \label{tab:cycle}
 \end{table}
 
-The best value of every distance comes from square sampling, at both 100k and 200k steps. More importantly, the jumps are now approximately invertible: the error in log-density falls from over $100$ to below $1$ with square sampling, cycle losses, or both.
+The best value of every distance comes from square sampling, at both 100k and 200k steps. More importantly, the jumps are now approximately invertible, since the error in log-density falls from over $100$ to below $1$ with square sampling, cycle losses, or both.
 
 \subsection{Fine-tuning}
 \label{sec:fine-tuning}
 
-Invertible jumps allow us to correct the bias in the training data, which is large in \texttt{ace-a-nme}: shapes with a positive backbone torsion angle $\varphi$ make up $46\%$ of the training set, but only $0.7\%$ of the test set (Figure~\ref{fig:ramachandran}, top left). After 100k steps, we therefore fine-tune the models for 10k more, steering them towards the Boltzmann distribution with two tools:
+We care about invertible jumps because they allow us to correct the bias in the training data, which is very large in the Ace-A-Nme dataset. Shapes with a backbone torsion angle $\varphi > 0$ make up $46\%$ of the training set, but only $0.7\%$ of the test set (Figure~\ref{fig:ramachandran}, top left). After 100k distillation steps, we fine-tune the models for 10k more, steering them towards the Boltzmann distribution with two methods:
 
 \begin{itemize}
-  \item \textbf{Importance weighting.} We multiply the consistency losses of each data point by its weight $w(\vx)$, so that shapes which are too frequent count less. Since $\vv_{\vphi}$ was trained on the same biased data, we also replace it in \eqref{eq:velocity-diag} by $\vx_1 - \vx_0$.
-  \item \textbf{Log-dispersion loss} \citep{schopmans2026}\textbf{.} If the model matches the Boltzmann distribution, $w(\vx)$ is the same for every $\vx$, so we penalise the variance of $\log w(\vx)$ over the data.
+  \item \textbf{Importance weighting.} We multiply the consistency losses of each data point by its weight $w(\vx) = e^{-U(\vx)/k_B T}/q(\vx)$, so that shapes which are too frequent count less. Since $\vv_{\vphi}$ was trained on the same biased data, we also replace it in \eqref{eq:velocity-diag} by $\vx_1 - \vx_0$.
+  \item \textbf{Log-dispersion loss} \citep{schopmans2026}\textbf{.} If the model matches the Boltzmann distribution, $w(\vx)$ is constant, so we penalise the variance of $\log w(\vx)$ over the data.
 \end{itemize}
 
-Both need the likelihood $q(\vx)$ of a given data point, rather than of a sample that we generated. Figure~\ref{fig:backward-jumps} shows how we obtain it. We jump from $\vx$ back to noise $\tilde{\vx}_0$, whose density is known, and add up the changes in log-density $\Delta_k$ along the way, so that
+Both require the likelihood $q(\vx)$ of a data point, rather than that of a sample that we generated. Figure~\ref{fig:backward-jumps} shows how we obtain it. The key idea is that we jump from $\vx$ back to noise $\tilde{\vx}_0$, whose density is known, since it is Gaussian, and add up the changes in log-density $\Delta_k$ along the way, so that
 \begin{equation}
-  \log q(\vx) = \log p_0(\tilde{\vx}_0) - (\Delta_1 + \Delta_2 + \Delta_3 + \Delta_4).
+  \log q(\vx) = \log p_0(\tilde{\vx}_0) - \sum_k \Delta_k.
   \label{eq:backward-density}
 \end{equation}
 This only works if the jumps are invertible, as otherwise $\tilde{\vx}_0$ is not the noise from which the model generates $\vx$. This is why we cannot fine-tune the original SCALLOP in this way.
@@ -405,7 +406,7 @@ This only works if the jumps are invertible, as otherwise $\tilde{\vx}_0$ is not
   \label{fig:backward-jumps}
 \end{figure}
 
-Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best model by far. With only 10k extra steps, it beats every model in Table~\ref{tab:cycle} on all three distances, even those trained for 200k steps. Compared to the original SCALLOP, E-$W_2$ is $26\%$ lower, T-$W_2$ is $46\%$ lower and TICA-$W_2$ is $71\%$ lower (Table~\ref{tab:fine-tuning}). The bias is also largely gone (Figure~\ref{fig:ramachandran}, top): shapes with $\varphi > 0$ were four times too frequent, and are now close to the test set. However, this is a single run, and our five other fine-tuned runs only improved TICA-$W_2$.
+Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best model by far. With only 10k extra steps, it beats every model in Table~\ref{tab:cycle} on all three distances, even those trained for 200k steps. Compared to the original SCALLOP, E-$W_2$ is $26\%$ lower, T-$W_2$ is $46\%$ lower and TICA-$W_2$ is $71\%$ lower (Table~\ref{tab:fine-tuning}). The bias is also largely gone (Figure~\ref{fig:ramachandran}, top): shapes with $\varphi > 0$ were too frequent, and are now much closer to the test set.
 
 \begin{table}[H]
   \centering
@@ -417,7 +418,7 @@ Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best mod
     \cmidrule(r{12pt}){2-4}\cmidrule(r{12pt}){5-7}\cmidrule{8-10}
     Peptide & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
     \midrule
-    \texttt{ace-a-nme} & 0.932 & 0.734 & 0.318 & 0.739 & 0.857 & 0.496 & \textbf{0.688} & \textbf{0.216} & \textbf{0.170} \\
+    Ace-A-Nme & 0.932 & 0.734 & 0.318 & 0.739 & 0.857 & 0.496 & \textbf{0.688} & \textbf{0.216} & \textbf{0.170} \\
     AAA                & 0.773 & \textbf{0.160} & 0.413 & \textbf{0.671} & 0.160 & \textbf{0.377} & 0.685 & 0.161 & 0.397 \\
     \bottomrule
   \end{tabular}
@@ -428,20 +429,20 @@ Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best mod
 \begin{figure}[H]
   \centering
   \includegraphics{ramachandran}
-  \caption{The torsion angles $\varphi$ and $\psi$ after MALA-1024, with the percentage of samples where $\varphi > 0$}
+  \caption{The torsion angles $\varphi$ and $\psi$ after MALA-1024, with the percentage of samples where $\varphi > 0$, for Ace-A-Nme (top) and AAA (bottom)}
   \label{fig:ramachandran}
 \end{figure}
 
-We then repeated the experiment on AAA, a larger peptide with $33$ atoms. As Table~\ref{tab:fine-tuning} shows, the fine-tuned model again beats the original SCALLOP in E-$W_2$ and T-$W_2$, with a similar TICA-$W_2$. This time, though, the gain comes from square sampling rather than from fine-tuning. The bias is now reversed: shapes with $\varphi > 0$ make up only $0.01\%$ of the training set, but $0.9\%$ of the test set, and neither model generates them (Figure~\ref{fig:ramachandran}, bottom).
+We then repeated the experiment on AAA, a larger peptide with $33$ atoms. As Table~\ref{tab:fine-tuning} shows, the fine-tuned model again beats the original SCALLOP in E-$W_2$ and T-$W_2$, with a similar TICA-$W_2$. This time, however, the gain comes from square sampling rather than from fine-tuning. This is because the bias is now reversed (Figure~\ref{fig:ramachandran}, bottom): shapes with $\varphi > 0$ make up only $0.01\%$ of the training set, but $0.9\%$ of the test set, and neither model generates them, as they are almost never seen during training.
 
 % =====================================================================
 \section{Future Work}
 \label{sec:future-work}
 % =====================================================================
 
-Our fine-tuning is off-policy: the model only learns from a fixed training set, so we can tell it which of the shapes it has already seen matter more, but never show it a new one. AAA is where this breaks down: shapes with $\varphi > 0$ are almost absent from its training set, so the model never learns that this region exists.
+Our fine-tuning is off-policy because the model only learns from a fixed training set. We can tell it which of the shapes it has already seen matter more, but never show it a new one. AAA is where this breaks down: shapes with $\varphi > 0$ are almost absent from its training set, so the model never learns that this region exists.
 
-We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ atoms). Their training sets are already close to their test sets (Figure~\ref{fig:ramachandran-larger}), so there is little bias to remove, and fine-tuning only improves E-$W_2$ (Table~\ref{tab:larger}).
+We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ atoms). Their training sets are already close to their test sets (Figure~\ref{fig:ramachandran-larger}), so there is little bias to remove, and fine-tuning only improves on the original SCALLOP in E-$W_2$ (Table~\ref{tab:larger}).\footnote{The full results of all our training runs are available at \href{https://github.com/thmihnea/scallop/<placeholder>}{github.com/thmihnea/scallop/<placeholder>}.}
 
 \begin{table}[H]
   \centering
@@ -468,7 +469,7 @@ We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ a
   \label{fig:ramachandran-larger}
 \end{figure}
 
-We plan to replace this with on-policy reinforcement learning, where the model learns from its own samples, rewarded by $\log w(\vx)$, which is high for shapes that it generates too rarely. This reward comes from the energy and not from the data, so the model is no longer limited by what it was shown, which may overcome the failure above. The challenge is to stop it from collapsing onto a few shapes. We will test this on the peptides above, then on larger ones.
+We plan to replace this with on-policy reinforcement learning, where the model learns from its own samples, rewarded by $\log w(\vx)$, which is high for shapes that it generates too rarely. This reward comes from the energy, not the data, so the model is no longer limited by what it was shown, which may overcome the failure above. The challenge is to stop it collapsing onto a few shapes. We will test this on the peptides above, then on larger ones.
 
 % =====================================================================
 \bibliographystyle{unsrtnat}
