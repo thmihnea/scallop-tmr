@@ -1,0 +1,300 @@
+% !TEX root = results.tex
+% =====================================================================
+%  Full results of the training runs in report.tex
+%  Build    VS Code rebuilds results.pdf on every save; in a terminal, run `latexmk results`.
+%  Figures  figures/results/*.pdf, drawn by figures/results/plot.py
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\colorlet{accent}{blue!50!black}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{figures/results/}}
+\usepackage[varqu]{zi4}
+\usepackage{float}
+\usepackage[labelfont=bf,font=small,justification=centering,skip=5pt]{caption}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em plus 0.15em minus 0.05em}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\titleformat{\section}{\normalfont\Large\bfseries\filright}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus .4ex minus .2ex}{0.5ex}
+
+\newcommand{\reporttitle}{Scalable Likelihood Estimation in\texorpdfstring{\\}{ }Flow-Based Generative Models}
+\newcommand{\reportauthor}{Mihnea-Theodor Morarescu}
+\newcommand{\reporttype}{Full Results}
+\hypersetup{pdftitle={\reporttitle: \reporttype}, pdfauthor={\reportauthor}}
+
+\begin{document}
+{\setlength{\parskip}{0pt}%
+ {\centering\LARGE\scshape \reporttitle\par}%
+ \vspace{0.7em}%
+ {\scshape \reportauthor\hfill \reporttype\par}%
+ \vspace{0.5em}%
+ \hrule height 0.4pt
+ \vspace{0.8em}}
+
+Each peptide has eight base runs, distilled for 100k steps, and six fine-tuned runs, trained for 10k steps more and named after their base run. \texttt{triangle-no-cycle} is not invertible, so it is not fine-tuned. Samples are generated in four jumps (Ace-A-Nme and AAA), eight (Ace-AAA-Nme) or sixteen (AAAAAA).
+
+% =====================================================================
+\section{Tables}
+% =====================================================================
+
+Distances to the test set, with the best value of each column in bold. ESS is the effective sample size of the weights, after removing the largest $0.2\%$. $^\dagger$The original SCALLOP.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
+    \toprule
+    & & \multicolumn{3}{c@{\hspace{12pt}}}{Resampled $\downarrow$} & \multicolumn{3}{c@{}}{After MALA-1024 $\downarrow$} \\
+    \cmidrule(r{12pt}){3-5}\cmidrule{6-8}
+    Run & ESS (\%) $\uparrow$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 5.43 & \textbf{1.642} & 0.765 & 0.373 & 0.727 & 0.765 & 0.369 \\
+    \texttt{square-cycle}                & 3.74 & 3.505 & 0.567 & 0.246 & 0.971 & 0.564 & 0.243 \\
+    \texttt{triangle-no-cycle}           & 7.25 & 1.990 & 0.773 & 0.384 & 0.922 & 0.771 & 0.380 \\
+    \texttt{triangle-cycle}              & 3.65 & 5.769 & 0.641 & 0.380 & 0.973 & 0.637 & 0.377 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 5.50 & 1.761 & 0.859 & 0.498 & 0.739 & 0.857 & 0.496 \\
+    \texttt{square-cycle}                & 3.41 & 2.902 & 0.553 & 0.278 & 0.972 & 0.550 & 0.273 \\
+    \texttt{triangle-no-cycle}$^\dagger$ & \textbf{7.42} & 2.139 & 0.729 & 0.321 & 0.932 & 0.734 & 0.318 \\
+    \texttt{triangle-cycle}              & 2.49 & 5.795 & 0.902 & 0.435 & 0.788 & 0.897 & 0.430 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 1.63 & 4.784 & 0.341 & 0.672 & 0.778 & 0.329 & 0.665 \\
+    \texttt{square-cycle}                & 2.23 & 4.124 & 0.300 & 0.900 & 1.017 & 0.285 & 0.892 \\
+    \texttt{triangle-cycle}              & 2.22 & 6.051 & 0.312 & 1.180 & 1.115 & 0.302 & 1.167 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 1.93 & 4.505 & 0.228 & \textbf{0.176} & \textbf{0.688} & 0.216 & \textbf{0.170} \\
+    \texttt{square-cycle}                & 2.18 & 3.458 & 0.263 & 1.026 & 0.976 & 0.265 & 1.018 \\
+    \texttt{triangle-cycle}              & 1.83 & 5.293 & \textbf{0.178} & 0.962 & 0.962 & \textbf{0.169} & 0.957 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ace-A-Nme: base runs at 100k steps, and after fine-tuning}
+  \label{tab:ace}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
+    \toprule
+    & & \multicolumn{3}{c@{\hspace{12pt}}}{Resampled $\downarrow$} & \multicolumn{3}{c@{}}{After MALA-1024 $\downarrow$} \\
+    \cmidrule(r{12pt}){3-5}\cmidrule{6-8}
+    Run & ESS (\%) $\uparrow$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Without exponential weights}} \\
+    \texttt{square-no-cycle}             & 6.73 & 1.659 & 0.605 & 0.262 & 0.809 & 0.606 & 0.260 \\
+    \texttt{square-cycle}                & 4.37 & 2.482 & \textbf{0.546} & \textbf{0.233} & 0.856 & \textbf{0.548} & \textbf{0.230} \\
+    \texttt{triangle-no-cycle}           & 8.59 & \textbf{1.641} & 0.586 & 0.308 & 0.913 & 0.590 & 0.304 \\
+    \texttt{triangle-cycle}              & 4.24 & 3.581 & 0.921 & 0.602 & 0.791 & 0.916 & 0.599 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{With exponential weights}} \\
+    \texttt{square-no-cycle}             & 6.89 & 1.688 & 0.655 & 0.509 & \textbf{0.721} & 0.656 & 0.508 \\
+    \texttt{square-cycle}                & 4.43 & 2.203 & 0.703 & 0.307 & 0.915 & 0.706 & 0.305 \\
+    \texttt{triangle-no-cycle}$^\dagger$ & \textbf{8.82} & 2.114 & 0.581 & 0.264 & 0.838 & 0.585 & 0.261 \\
+    \texttt{triangle-cycle}              & 3.14 & 4.030 & 1.039 & 0.578 & 0.796 & 1.038 & 0.574 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ace-A-Nme: base runs at 200k steps}
+  \label{tab:ace-200k}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
+    \toprule
+    & & \multicolumn{3}{c@{\hspace{12pt}}}{Resampled $\downarrow$} & \multicolumn{3}{c@{}}{After MALA-1024 $\downarrow$} \\
+    \cmidrule(r{12pt}){3-5}\cmidrule{6-8}
+    Run & ESS (\%) $\uparrow$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 2.87 & 3.651 & 0.160 & \textbf{0.350} & \textbf{0.602} & 0.159 & \textbf{0.340} \\
+    \texttt{square-cycle}                & 1.34 & 3.700 & 0.163 & 0.471 & 0.765 & 0.160 & 0.461 \\
+    \texttt{triangle-no-cycle}           & \textbf{4.26} & 2.743 & \textbf{0.156} & 0.512 & 0.849 & \textbf{0.156} & 0.506 \\
+    \texttt{triangle-cycle}              & 1.23 & 16.307 & 0.168 & 0.773 & 1.307 & 0.164 & 0.761 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 3.02 & 4.004 & 0.162 & 0.382 & 0.671 & 0.160 & 0.377 \\
+    \texttt{square-cycle}                & 0.95 & 10.199 & 0.170 & 0.620 & 0.961 & 0.166 & 0.611 \\
+    \texttt{triangle-no-cycle}$^\dagger$ & 4.18 & \textbf{2.673} & 0.160 & 0.416 & 0.773 & 0.160 & 0.413 \\
+    \texttt{triangle-cycle}              & 1.14 & 14.234 & 0.169 & 0.601 & 1.311 & 0.164 & 0.587 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.61 & 9.501 & 0.162 & 0.645 & 0.604 & 0.158 & 0.636 \\
+    \texttt{square-cycle}                & 0.66 & 6.824 & 0.163 & 0.811 & 0.922 & 0.160 & 0.799 \\
+    \texttt{triangle-cycle}              & 1.28 & 13.894 & 0.167 & 1.076 & 1.782 & 0.166 & 1.060 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.67 & 9.128 & 0.162 & 0.413 & 0.685 & 0.161 & 0.397 \\
+    \texttt{square-cycle}                & 0.53 & 6.814 & 0.168 & 0.964 & 0.914 & 0.164 & 0.953 \\
+    \texttt{triangle-cycle}              & 0.68 & 9.917 & 0.168 & 1.123 & 1.808 & 0.166 & 1.109 \\
+    \bottomrule
+  \end{tabular}
+  \caption{AAA: base runs at 100k steps, and after fine-tuning}
+  \label{tab:aaa}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
+    \toprule
+    & & \multicolumn{3}{c@{\hspace{12pt}}}{Resampled $\downarrow$} & \multicolumn{3}{c@{}}{After MALA-1024 $\downarrow$} \\
+    \cmidrule(r{12pt}){3-5}\cmidrule{6-8}
+    Run & ESS (\%) $\uparrow$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 2.98 & 5.484 & 0.877 & 0.813 & 1.855 & 0.873 & 0.807 \\
+    \texttt{square-cycle}                & 1.87 & 7.110 & 0.831 & 1.061 & 2.243 & 0.819 & 1.055 \\
+    \texttt{triangle-no-cycle}           & 4.95 & \textbf{4.125} & \textbf{0.792} & 0.836 & \textbf{1.252} & \textbf{0.788} & 0.834 \\
+    \texttt{triangle-cycle}              & 1.10 & 24.422 & 0.921 & 1.144 & 2.888 & 0.904 & 1.125 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 2.49 & 5.860 & 0.874 & 0.888 & 1.962 & 0.869 & 0.879 \\
+    \texttt{square-cycle}                & 0.77 & 12.799 & 0.903 & 1.133 & 2.355 & 0.899 & 1.117 \\
+    \texttt{triangle-no-cycle}$^\dagger$ & \textbf{6.32} & 5.169 & 0.839 & \textbf{0.672} & 1.940 & 0.835 & \textbf{0.668} \\
+    \texttt{triangle-cycle}              & 0.86 & 19.408 & 0.922 & 1.351 & 2.574 & 0.920 & 1.335 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.52 & 14.797 & 0.836 & 1.286 & 1.911 & 0.830 & 1.272 \\
+    \texttt{square-cycle}                & 0.71 & 7.848 & 0.825 & 1.350 & 2.346 & 0.825 & 1.341 \\
+    \texttt{triangle-cycle}              & 1.20 & 19.808 & 0.948 & 2.109 & 4.048 & 0.933 & 2.097 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.52 & 12.062 & 0.870 & 0.984 & 1.518 & 0.870 & 0.962 \\
+    \texttt{square-cycle}                & 0.55 & 10.371 & 0.898 & 2.053 & 3.541 & 0.894 & 2.038 \\
+    \texttt{triangle-cycle}              & 0.63 & 15.496 & 0.972 & 2.307 & 4.656 & 0.954 & 2.299 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ace-AAA-Nme: base runs at 100k steps, and after fine-tuning}
+  \label{tab:ace-aaa-nme}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
+    \toprule
+    & & \multicolumn{3}{c@{\hspace{12pt}}}{Resampled $\downarrow$} & \multicolumn{3}{c@{}}{After MALA-1024 $\downarrow$} \\
+    \cmidrule(r{12pt}){3-5}\cmidrule{6-8}
+    Run & ESS (\%) $\uparrow$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.60 & \textbf{3.348} & 0.322 & 1.546 & 0.640 & 0.320 & 1.519 \\
+    \texttt{square-cycle}                & 0.41 & 5.430 & 0.483 & 2.284 & 2.368 & 0.483 & 2.259 \\
+    \texttt{triangle-no-cycle}           & \textbf{0.85} & 5.153 & \textbf{0.256} & \textbf{1.211} & 1.169 & \textbf{0.257} & \textbf{1.186} \\
+    \texttt{triangle-cycle}              & 0.51 & 17.529 & 0.791 & 1.283 & 1.338 & 0.790 & 1.250 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Base runs, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.34 & 8.751 & 0.653 & 2.195 & 0.724 & 0.648 & 2.165 \\
+    \texttt{square-cycle}                & 0.29 & 4.373 & 0.630 & 2.035 & 1.893 & 0.625 & 1.999 \\
+    \texttt{triangle-no-cycle}$^\dagger$ & 0.56 & 8.092 & 0.367 & 1.479 & 1.601 & 0.368 & 1.453 \\
+    \texttt{triangle-cycle}              & 0.36 & 20.089 & 0.460 & 1.461 & 1.866 & 0.455 & 1.426 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, without exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.22 & 35.350 & 0.877 & 1.677 & 1.637 & 0.875 & 1.627 \\
+    \texttt{square-cycle}                & 0.33 & 31.000 & 0.639 & 2.137 & 2.052 & 0.629 & 2.104 \\
+    \texttt{triangle-cycle}              & 0.38 & 24.694 & 0.685 & 2.269 & 2.521 & 0.683 & 2.244 \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Fine-tuned, with exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.17 & 34.983 & 0.756 & 1.690 & \textbf{0.481} & 0.758 & 1.636 \\
+    \texttt{square-cycle}                & 0.24 & 26.722 & 0.603 & 2.402 & 2.063 & 0.596 & 2.363 \\
+    \texttt{triangle-cycle}              & 0.33 & 23.790 & 0.854 & 2.766 & 4.522 & 0.842 & 2.742 \\
+    \bottomrule
+  \end{tabular}
+  \caption{AAAAAA: base runs at 100k steps, and after fine-tuning}
+  \label{tab:aaaaaa}
+\end{table}
+
+\clearpage
+% =====================================================================
+\section{Ramachandran plots}
+% =====================================================================
+
+Torsion angles $\varphi$ and $\psi$ of $10^4$ samples: straight from the model (Proposal), after resampling (Resampled) and after MALA-1024 (MALA). Percentages give the share of samples where $\varphi > 0$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{ace-2}
+  \caption{Ace-A-Nme, residue 2}
+  \label{fig:ace-2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{aaa-2}
+  \caption{AAA, residue 2}
+  \label{fig:aaa-2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{acea-2}
+  \caption{Ace-AAA-Nme, residue 2}
+  \label{fig:acea-2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{acea-3}
+  \caption{Ace-AAA-Nme, residue 3}
+  \label{fig:acea-3}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{acea-4}
+  \caption{Ace-AAA-Nme, residue 4}
+  \label{fig:acea-4}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{a6-2}
+  \caption{AAAAAA, residue 2}
+  \label{fig:a6-2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{a6-3}
+  \caption{AAAAAA, residue 3}
+  \label{fig:a6-3}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{a6-4}
+  \caption{AAAAAA, residue 4}
+  \label{fig:a6-4}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{a6-5}
+  \caption{AAAAAA, residue 5}
+  \label{fig:a6-5}
+\end{figure}
+
+\end{document}

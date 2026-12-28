@@ -442,7 +442,7 @@ We then repeated the experiment on AAA, a larger peptide with $33$ atoms. As Tab
 
 Our fine-tuning is off-policy because the model only learns from a fixed training set. We can tell it which of the shapes it has already seen matter more, but never show it a new one. AAA is where this breaks down: shapes with $\varphi > 0$ are almost absent from its training set, so the model never learns that this region exists.
 
-We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ atoms). Their training sets are already close to their test sets (Figure~\ref{fig:ramachandran-larger}), so there is little bias to remove, and fine-tuning only improves on the original SCALLOP in E-$W_2$ (Table~\ref{tab:larger}).\footnote{The full results of all our training runs are available at \href{https://github.com/thmihnea/scallop/<placeholder>}{github.com/thmihnea/scallop/<placeholder>}.}
+We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ atoms). Their training sets are already close to their test sets (Figure~\ref{fig:ramachandran-larger}), so there is little bias to remove, and fine-tuning only improves on the original SCALLOP in E-$W_2$ (Table~\ref{tab:larger}).\footnote{The full results of all our training runs are available at \href{https://github.com/thmihnea/scallop-tmr/blob/main/results.pdf}{github.com/thmihnea/scallop-tmr}.}
 
 \begin{table}[H]
   \centering
