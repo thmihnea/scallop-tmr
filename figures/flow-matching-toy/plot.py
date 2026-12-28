@@ -12,7 +12,7 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 
 # ---------- settings to tweak ----------
-SIZE = (6.30, 2.75)       # inches; 6.30 is the text width of the report, so 10pt here is 10pt on the page
+SIZE = (6.30, 2.00)       # inches; 6.30 is the text width of the report, so 10pt here is 10pt on the page
 FONT = 10
 N_PATHS = 24              # paths start at evenly spaced quantiles of the noise: denser paths = more samples
 VMAX = 5                  # velocities beyond +-VMAX get the end colours
@@ -44,7 +44,7 @@ plt.rcParams.update({
 def draw(scheme, out):
     cmap, norm = LinearSegmentedColormap.from_list("velocity", SCHEMES[scheme]), Normalize(-VMAX, VMAX)
     fig, (left, mid, right) = plt.subplots(1, 3, figsize=SIZE, sharey=True, gridspec_kw=dict(
-        width_ratios=[1, 5, 1], wspace=0.05, left=0.075, right=0.885, bottom=0.165, top=0.915))
+        width_ratios=[1, 5, 1], wspace=0.05, left=0.075, right=0.885, bottom=0.227, top=0.883))
 
     # ---------- learned velocity field, and the paths of samples that follow it ----------
     fade = np.clip(p.T / P_MIN, 0, 1)
@@ -76,7 +76,7 @@ def draw(scheme, out):
     left.set_ylabel(r"Position $x$", labelpad=2)
 
     # ---------- colour scale ----------
-    bar = fig.colorbar(ScalarMappable(norm, cmap), cax=fig.add_axes([0.925, 0.30, 0.014, 0.48]), extend="both", ticks=[-VMAX, 0, VMAX])
+    bar = fig.colorbar(ScalarMappable(norm, cmap), cax=fig.add_axes([0.925, 0.36, 0.014, 0.39]), extend="both", ticks=[-VMAX, 0, VMAX])
     bar.outline.set_linewidth(0.4)
     bar.ax.tick_params(length=2, pad=2)
     bar.ax.set_yticklabels([f"$-{VMAX}$", "$0$", f"${VMAX}$"])

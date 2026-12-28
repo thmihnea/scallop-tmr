@@ -36,11 +36,13 @@
 \graphicspath{{figures/}}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
+\definecolor{teal}{HTML}{0B6B7A}    % the two colours of the figures
+\definecolor{coral}{HTML}{D9573A}
 \usepackage[most]{tcolorbox}
 \usepackage{float}   % [H]: place figures exactly where written
-\usepackage[labelfont=bf,font=normalsize,justification=centering]{caption}   % bold "Figure 1:" / "Table 1:", centred, 12pt
+\usepackage[labelfont=bf,font=small,justification=centering]{caption}   % bold "Figure 1:" / "Table 1:", centred, 11pt
 \usepackage{subcaption}               % Figure 1a, 1b
-\captionsetup[sub]{font=normalsize}   % 12pt too
+\captionsetup[sub]{font=small}        % 11pt too
 
 % ---------- pseudocode ----------
 \usepackage{algorithm}
@@ -71,12 +73,12 @@
 
 % ---------- one spacing standard for every figure, table and listing ----------
 \setlength{\topskip}{8.2pt}           % first baseline of a page: the height of a capital letter, so text starts at the margin
-\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}       % float -> text below it
-\setlength{\floatsep}{14pt plus 2pt minus 2pt}           % float -> float below it
-\captionsetup[figure]{skip=7pt}       % figure, table or listing -> its caption
-\captionsetup[table]{skip=7pt}
-\setlength{\intextsep}{14pt plus 2pt minus 2pt}          % text above -> table or listing placed in the text
-\newlength{\intextbelow}\setlength{\intextbelow}{4pt}    % its caption -> text below (\parskip is added on top)
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}       % float -> text below it
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}           % float -> float below it
+\captionsetup[figure]{skip=5pt}       % figure, table or listing -> its caption
+\captionsetup[table]{skip=5pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}          % text above -> table or listing placed in the text
+\newlength{\intextbelow}\setlength{\intextbelow}{3pt}    % its caption -> text below (\parskip is added on top)
 \makeatletter
 \renewcommand\float@endH{\@endfloatbox\vskip\intextsep   % [H]: \intextsep above, \intextbelow below
   \if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
@@ -91,8 +93,8 @@
 
 % ---------- citations ----------
 \usepackage[square,numbers]{natbib}
-\setlength{\bibsep}{0.25em}
-\renewcommand{\bibfont}{\raggedright}
+\setlength{\bibsep}{0pt}
+\renewcommand{\bibfont}{\small\raggedright}
 
 % ---------- section spacing ----------
 \usepackage{titlesec}
@@ -103,13 +105,13 @@
 % ---------- spacing: single line spacing, no indents, space between paragraphs ----------
 \linespread{1.0}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.5em plus 0.2em minus 0.05em}
-\setlist{itemsep=0.3em,topsep=0.3em}
+\setlength{\parskip}{0.42em plus 0.15em minus 0.05em}
+\setlist{itemsep=0.25em,topsep=0.25em}
 \setlength{\emergencystretch}{3em}   % avoids overfull lines
 \usepackage{etoolbox}
 \appto\normalsize{%   the same space above and below every displayed equation
-  \setlength{\abovedisplayskip}{6pt plus 2pt minus 1pt}\setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}%
-  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 1pt}\setlength{\belowdisplayshortskip}{6pt plus 2pt minus 1pt}}
+  \setlength{\abovedisplayskip}{4.5pt plus 2pt minus 1pt}\setlength{\belowdisplayskip}{4.5pt plus 2pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{4.5pt plus 2pt minus 1pt}\setlength{\belowdisplayshortskip}{4.5pt plus 2pt minus 1pt}}
 \setlength{\lineskiplimit}{-2pt}   % small bumps from inline scripts do not open up the line spacing
 % \hyphenation{Langevin}   % words that must never be split (e.g. names): list them here
 \raggedbottom
@@ -123,9 +125,9 @@
 %   \unnumbered{Title}   no number, but listed in the PDF bookmarks (used for the references)
 %   \textbf{Run-in.}     house style: paragraphs open with a bold run-in heading
 \titleformat{\section}{\normalfont\Large\bfseries\filright}{\thesection}{0.7em}{}
-\titlespacing*{\section}{0pt}{2ex plus .5ex minus .2ex}{0.6ex}
+\titlespacing*{\section}{0pt}{1.4ex plus .4ex minus .2ex}{0.5ex}
 \titleformat{\subsection}{\normalfont\large\bfseries\filright}{\thesubsection}{0.7em}{}
-\titlespacing*{\subsection}{0pt}{1.2ex plus .3ex minus .2ex}{0.3ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus .3ex minus .2ex}{0.25ex}
 \titleformat{\subsubsection}{\normalfont\normalsize\bfseries\filright}{\thesubsubsection}{0.7em}{}
 \titlespacing*{\subsubsection}{0pt}{0.8ex plus .2ex minus .1ex}{0.1ex}
 \titlespacing*{\paragraph}{0pt}{0pt}{1em}   % \paragraph: only the normal \parskip above it
@@ -180,7 +182,7 @@
 \newcommand{\vU}{\mathbf{U}}  \newcommand{\vZ}{\mathbf{Z}}
 \newcommand{\vzero}{\mathbf{0}} \newcommand{\vone}{\mathbf{1}}
 \newcommand{\vmu}{\boldsymbol{\mu}} \newcommand{\veps}{\boldsymbol{\varepsilon}}
-\newcommand{\vtheta}{\boldsymbol{\theta}}
+\newcommand{\vtheta}{\boldsymbol{\theta}} \newcommand{\vphi}{\boldsymbol{\phi}}
 % bold matrices
 \newcommand{\mA}{\mathbf{A}}  \newcommand{\mB}{\mathbf{B}}  \newcommand{\mC}{\mathbf{C}}
 \newcommand{\mJ}{\mathbf{J}}  \newcommand{\mU}{\mathbf{U}}  \newcommand{\mV}{\mathbf{V}}  \newcommand{\mQ}{\mathbf{Q}}
@@ -210,11 +212,11 @@
 \renewcommand{\maketitle}{{%
   \setlength{\parskip}{0pt}%
   {\centering\LARGE\scshape \reporttitle\par}%
-  \vspace{0.9em}%
+  \vspace{0.7em}%
   {\scshape \reportauthor\hfill \reporttype\par}%
   \vspace{0.5em}%
   \hrule height 0.4pt
-  \vspace{1em}%
+  \vspace{0.8em}%
   \suppressfloats[t]}}   % no figure above the title
 
 % =====================================================================
@@ -226,14 +228,14 @@
 \label{sec:introduction}
 % =====================================================================
 
-Continuous normalising flows (CNFs) \citep{chen2018,grathwohl2019} are generative models that learn a velocity field which transports noise to data. Flow matching \citep{lipman2023} is a method that makes them simple to train. In principle, these models can provide both new synthetic samples and the exact likelihood of each one. In reality, however, computing the likelihood of a sample is extremely expensive, as it requires integrating the divergence of the velocity field along the sample's entire trajectory. Two recent methods, FALCON \citep{rehman2026} and F2D2 \citep{ai2026}, reduce the number of steps needed, but each has an issue. FALCON must compute a full Jacobian at every step, which is slow in high dimensions, while F2D2 is trained using Hutchinson's trace estimator \citep{hutchinson1989}, which is noisy.
+Continuous normalising flows (CNFs) \citep{chen2018} are generative models that turn noise into data by following a learned velocity field, and flow matching \citep{lipman2023} makes them simple to train. They may be used to provide both new samples and the likelihood of each one. However, computing a likelihood is extremely expensive, as it requires integrating the divergence of the velocity field along the sample's entire trajectory, using a large number of tiny steps. Two recent methods attempt to overcome this issue, but they fail in other ways. FALCON \citep{rehman2026} must compute a full Jacobian at every step, which is slow in high dimensions, while F2D2 \citep{ai2026} is trained on noisy estimates of the divergence.
 
-This research project is supervised by Prof.\ José Miguel Hernández-Lobato and carried out in collaboration with RuiKang OuYang. It continues the work on SCALLOP (Scalable Likelihood Distillation of Flow Maps) \citep{ouyang2026}, introduced at NeurIPS 2026. SCALLOP distils a pretrained flow matching model into a single deep neural network that generates samples together with their log-likelihoods in only a few steps, and completely avoids computing divergences or using noisy trace estimators. The main goals of this project are:
+SCALLOP (Scalable Likelihood Distillation of Flow Maps) \citep{ouyang2026}, introduced at NeurIPS 2026, attempts to sidestep these issues. It distils a pretrained flow matching model into a single neural network that generates samples together with their log-likelihoods in only a few steps. This project continues the work on SCALLOP and is supervised by Prof.~José Miguel Hernández-Lobato and done in collaboration with RuiKang OuYang. Its goals are:
 
 \begin{enumerate}
-  \item \textbf{Theory.} Understanding CNFs, flow matching and flow maps, and how to use them to simplify training, sampling and likelihood evaluation.
-  \item \textbf{Likelihood accuracy.} Increasing the accuracy of likelihood estimation in flow-based generative models such as SCALLOP.
-  \item \textbf{Sampling molecules.} Using these likelihoods to sample molecules from their equilibrium distribution, known as the Boltzmann distribution. The dataset used in training is obtained from short molecular dynamics simulations, which may visit some molecular shapes too often or too rarely. A model trained on such a dataset may inherit this bias, so we use the likelihoods to fine-tune it, and test this on peptides of increasing size.
+  \item \textbf{Theory.} To understand flow matching and flow maps, and how they simplify sampling and likelihood estimation.
+  \item \textbf{Likelihood accuracy.} To increase the accuracy of SCALLOP's likelihoods.
+  \item \textbf{Sampling molecules.} To use these likelihoods to sample molecules from their equilibrium (Boltzmann) distribution, even when the training data are biased.
 \end{enumerate}
 
 % =====================================================================
@@ -241,72 +243,232 @@ This research project is supervised by Prof.\ José Miguel Hernández-Lobato and
 \label{sec:motivation}
 % =====================================================================
 
-There are many applications that rely not only on new samples, but also on the likelihood of each one. For example, in drug discovery, how strongly a drug binds to a protein depends on the shapes that the molecules take and how probable each shape is. Molecular dynamics simulations can estimate this, but they use time steps of a few femtoseconds, while changes in shape may take microseconds or longer, which makes them extremely slow. Boltzmann generators \citep{noe2019} instead use a generative model to produce samples directly, which are then reweighted using their likelihoods so that they follow the Boltzmann distribution. For this to work well, the likelihoods must be both accurate and cheap to compute. Likelihoods are also useful in image generation, where they may be used to compare and fine-tune models \citep{ai2026}. In this project, however, we focus on molecules.
+Many applications rely on both new samples and the likelihood of each one. For example, in drug discovery, how strongly a drug binds to a protein depends on the shapes that the molecules take and how probable each shape is. Molecular dynamics simulations can estimate this, but they use time steps of a few femtoseconds, while changes in shape may take microseconds or longer, which makes them extremely slow and expensive. Boltzmann generators \citep{noe2019} instead use a generative model to produce samples directly, which are then reweighted using their likelihoods so that they follow the Boltzmann distribution. For this to work well, the likelihoods must be both accurate and cheap to compute.
+
+The training data represent a second problem. They come from short simulations, which may visit some shapes too often or too rarely, and the model automatically inherits this bias. As we show in Section~\ref{sec:fine-tuning}, accurate likelihoods can also help us correct it.
 
 % =====================================================================
 \section{Flow Matching}
 \label{sec:flow-matching}
 % =====================================================================
 
-Flow matching is a method used for generating new samples from a distribution when we only have access to samples from it. We start from random noise and gradually move it until it looks like the data. We fix a time scale $t \in [0, 1]$ and impose that at $t = 0$ we have pure noise, $\vx_0 \sim \Normal(\vzero, \mI)$, and that at $t = 1$ we have data, $\vx_1 \sim p_{\mathrm{data}}$, where $p_{\mathrm{data}}$ is the distribution we aim to learn. For $0< t < 1$, each sample $\vx_t \in \R^d$ satisfies the ordinary differential equation (ODE)
+Flow matching learns how to gradually turn random noise into data. Fix a time scale $t \in [0, 1]$ and impose that at time $t = 0$ we have pure noise, $\vx_0 \sim \Normal(\vzero, \mI)$, and at $t = 1$ we have data, $\vx_1 \sim p_{\mathrm{data}}$, where $p_{\mathrm{data}}$ is the distribution we aim to learn. In between, when $0 < t < 1$, assume each sample $\vx_t \in \R^d$ satisfies the ordinary differential equation (ODE)
 \begin{equation}
   \frac{\dd\vx_t}{\dd t} = \vv_t(\vx_t),
   \label{eq:ode}
 \end{equation}
-where $\vv_t$ is the velocity field. If we can find this field, generating a new sample is done by drawing noise and numerically integrating the ODE. The velocity field is parametrised using a neural network $\vv_{\vtheta}(\vx, t)$ with parameters $\vtheta$, giving us a CNF. To train the network, we need examples of how noise should move towards data. We build them using a stochastic interpolant, which is a path that starts at a noise sample $\vx_0$ and ends at a data sample $\vx_1$. The simplest possible interpolant is the straight line
+where $\vv_t$ is a velocity field, which we approximate using a neural network $\vv_{\vphi}(\vx, t)$. To train it, we need examples of trajectories between noise and data. The simplest idea is to use straight lines between a noise sample and a data sample, such that
 \begin{equation}
-  \vx_t = (1 - t)\,\vx_0 + t\,\vx_1.
+  \vx_t = (1 - t)\,\vx_0 + t\,\vx_1,
   \label{eq:interpolant}
 \end{equation}
-More general schedules such as $\vx_t = \alpha_t\vx_0 + \gamma_t\vx_1$ are possible, but we restrict ourselves to the linear one. The velocity along this line is constant and equal to $\vx_1 - \vx_0$. Figure~\ref{fig:flow-matching} shows the velocity field that a small network learns from many such lines.
+along which the velocity is constant and equal to $\vx_1 - \vx_0$. We therefore simply minimise
+\begin{equation}
+  \mathcal{L}(\vphi) = \E_{t, \vx_0, \vx_1}\left\lVert \vv_{\vphi}(\vx_t, t) - (\vx_1 - \vx_0) \right\rVert^2.
+  \label{eq:fm-loss}
+\end{equation}
+Note, however, that many lines can cross the same point, each with a different velocity. To address this issue, for each point, we learn the average velocity of all lines passing through that point. It can be shown that following this average correctly turns noise into data \citep{lipman2023}. This is why the paths in Figure~\ref{fig:flow-matching} are curved, although each individual line is straight. To generate a new sample, we draw fresh noise and solve \eqref{eq:ode} in many small steps.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{flow-matching}
-  \caption{A flow matching model trained on a one-dimensional example, with samples starting as noise (left) and following the paths until they match the data (right)}
+  \caption{A flow matching model trained on a one-dimensional toy example, with samples starting as noise (left) and following the paths until they match the data (right)}
   \label{fig:flow-matching}
 \end{figure}
-
-However, many lines can cross the same point $\vx$ at the same time $t$, each with a different velocity, while the velocity field must give a single answer. Therefore, we take the average velocity of all the lines that pass through that point,
-\begin{equation}
-  \vv_t(\vx) = \E\left[\vx_1 - \vx_0 \mid \vx_t = \vx\right].
-  \label{eq:velocity}
-\end{equation}
-It can be shown that following this average correctly turns noise into data \citep{lipman2023}. This is why the paths in Figure~\ref{fig:flow-matching} are curved, although each individual line is straight. To train the network, we regress onto the velocities of the individual lines, by minimising
-\begin{equation}
-  \mathcal{L}(\vtheta) = \E_{t, \vx_0, \vx_1}\left\lVert \vv_{\vtheta}(\vx_t, t) - (\vx_1 - \vx_0) \right\rVert^2,
-  \label{eq:fm-loss}
-\end{equation}
-where $t$ is drawn uniformly from $[0, 1]$. Once the network is trained, a new sample may be generated by drawing $\vx_0 \sim \Normal(\vzero, \mI)$ and solving \eqref{eq:ode} from $t = 0$ to $t = 1$ using small Euler steps, $\vx_{t + h} = \vx_t + h\,\vv_{\vtheta}(\vx_t, t)$, where $h$ is the step size.
 
 % =====================================================================
 \section{SCALLOP}
 \label{sec:scallop}
 % =====================================================================
 
-\todo{Complete later.}
+\subsection{Sampling}
+
+Once trained, a flow matching model is still too slow, since each sample requires many small Euler integration steps. SCALLOP fixes this by learning to jump directly from time $t$ to time $s$, known as a flow map \citep{boffi2025}. To see how this arises naturally from the flow matching ODE, integrating \eqref{eq:ode} from $t$ to $s$ gives
+\begin{equation}
+  \vx_s = \vx_t + \int_t^s \vv_\tau(\vx_\tau)\,\dd\tau \approx \vx_t + (s - t)\,\vu_{\vtheta}(\vx_t, t, s) = \hat{\vx}_s,
+  \label{eq:flow-map}
+\end{equation}
+where the network $\vu_{\vtheta}$ is used to learn the average velocity between the times $t$ and $s$. We now note two key observations: first, when $s = t$, the average velocity must equal the instantaneous velocity, which is given by the pretrained network $\vv_{\vphi}$. Second, note that $\partial_s\hat{\vx}_s = \vu_{\vtheta}(\vx_t, t, s) + (s - t)\partial_s\vu_{\vtheta}(\vx_t, t, s)$ and $\partial_s\hat{\vx}_s = \vu_{\vtheta}(\hat{\vx}_s, s, s)$. We therefore minimise the sum of a consistency loss and a Lagrangian self-distillation (LSD) loss,
+\begin{align}
+  \mathcal{L}_{\mathrm{diag}}(\vtheta) &= \E_{t, \vx_t}\left\lVert \vu_{\vtheta}(\vx_t, t, t) - \vv_{\vphi}(\vx_t, t) \right\rVert^2,
+  \label{eq:velocity-diag} \\
+  \mathcal{L}_{\mathrm{LSD}}(\vtheta) &= \E_{t < s, \vx_t}\left\lVert \vu_{\vtheta}(\vx_t, t, s) + (s - t)\,\partial_s\vu_{\vtheta}(\vx_t, t, s) - \vu_{\vtheta}(\hat{\vx}_s, s, s) \right\rVert^2.
+  \label{eq:velocity-lsd}
+\end{align}
+
+\subsection{Likelihood Estimation}
+
+The key difficulty is how to estimate the likelihood of a sample. If $p_t$ is the distribution of $\vx_t$, its log-density changes along the trajectory as \citep{chen2018}
+\begin{equation}
+  \frac{\dd}{\dd t}\log p_t(\vx_t) = -\nabla\cdot\vv_t(\vx_t).
+  \label{eq:log-density}
+\end{equation}
+This divergence is what makes likelihoods expensive. SCALLOP sidesteps it by realising that \eqref{eq:log-density} has the same form as \eqref{eq:ode}, so the log-density can be learned in the same way as the position. A second head $D_{\vtheta}$ learns its average rate of change between the two times,
+\begin{equation}
+  \log\hat{p}_s(\hat{\vx}_s) = \log p_t(\vx_t) + (s - t)\,D_{\vtheta}(\vx_t, t, s),
+  \label{eq:density-jump}
+\end{equation}
+and is trained with the same two losses, with $-\nabla\cdot\vv_t$ in place of the velocity. The consistency loss can be rewritten so that it never computes the divergence \citep{ouyang2026}. As the density of the noise is known, each jump then gives both a position and its log-density.
 
 % =====================================================================
-\section{Results}
+\section{Current Work and Results}
 \label{sec:results}
 % =====================================================================
 
-\todo{Complete later.}
+Our goal is now to make these likelihoods as reliable as possible, and to use them to sample small peptides. In all cases, we follow the same procedure:
 
-% Example figure: put my-plot.pdf in figures/, then uncomment.
-% \begin{figure}[t]
-%   \centering
-%   \includegraphics[width=\textwidth]{my-plot}
-%   \caption{Caption.}
-%   \label{fig:my-plot}
-% \end{figure}
+\begin{enumerate}
+  \item \textbf{Generation.} We generate $10^6$ samples $\vx$ in four jumps, each with a likelihood $q(\vx)$; the two largest peptides need eight and sixteen.
+  \item \textbf{Weighting.} We assign each sample the weight $w(\vx) = e^{-U(\vx)/k_B T}/q(\vx)$, where $U(\vx)$ is its energy, $T$ is the temperature and $k_B$ is the Boltzmann constant. We then remove the largest $0.2\%$ of the weights, as a few of them could dominate the rest.
+  \item \textbf{Resampling.} We draw $10^4$ samples with probability proportional to their weights, so that they approximately follow the Boltzmann distribution.
+  \item \textbf{Refinement.} We move each of them using $1024$ steps of the Metropolis-adjusted Langevin algorithm (MALA-1024), which targets the Boltzmann distribution.
+\end{enumerate}
+
+We then measure the Wasserstein distance to the test set in terms of energy (E-$W_2$), time-lagged independent components (TICA-$W_2$), which capture the slowest changes in shape, and torsion angles (T-$W_2$). If the likelihoods are inaccurate, so are the weights, and some shapes will appear too often or too rarely.
+
+For each peptide we train the velocity network $\vv_{\vphi}$ for 400k steps, then eight flow maps for 100k steps: square or triangle sampling, with or without cycle losses, and with or without exponential weights. The six whose jumps are invertible are fine-tuned for 10k steps more, and every checkpoint is evaluated. \texttt{ace-a-nme} came first, and continuing its eight runs to 200k steps took a week on two RTX 6000 Ada GPUs. The three larger peptides were then trained and evaluated together, over nine days on one RTX 4090.
+
+\subsection{Cycle Losses}
+
+One issue in SCALLOP is that it is only trained on forward jumps, $t < s$, which we call triangle sampling. Ideally, a backward jump should undo a forward one, by returning to the same position and losing the log-density that was gained. Since $\vu_{\vtheta}$ and $D_{\vtheta}$ are averages between two times, each of them should then take the same value in both directions. We encourage this in two ways:
+
+\begin{itemize}
+  \item \textbf{Square sampling.} We sample $t$ and $s$ uniformly on the square $[0, 1]^2$, so that backward jumps are trained too.
+  \item \textbf{Cycle losses.} We jump from $t$ to $s$ and back, and penalise any difference between the two directions,
+  \begin{equation}
+    \mathcal{L}_{\mathrm{cyc}}(\vtheta) = \E_{t, s, \vx_t}\left[\left\lVert \vu_{\vtheta}(\hat{\vx}_s, s, t) - \vu_{\vtheta}(\vx_t, t, s) \right\rVert^2 + \left\lvert D_{\vtheta}(\hat{\vx}_s, s, t) - D_{\vtheta}(\vx_t, t, s) \right\rvert^2\right].
+    \label{eq:cycle}
+  \end{equation}
+\end{itemize}
+
+We also experimented with exponential weights, a small learned network that rescales the loss at each pair of times so that they all contribute equally. The original SCALLOP uses these weights, with triangle sampling and no cycle losses.
+
+Table~\ref{tab:cycle} shows the results on \texttt{ace-a-nme}, a small peptide with $22$ atoms ($d = 66$), where the name of each run gives its type of sampling and whether the cycle losses were used. To measure invertibility, we jump from noise to data and back, and record the mean error in log-density, $\Delta\lambda$, and in each coordinate, $\Delta\vx$.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccc@{\hspace{12pt}}ccc@{\hspace{12pt}}cc@{}}
+    \toprule
+    & \multicolumn{3}{c@{\hspace{12pt}}}{100k steps $\downarrow$} & \multicolumn{3}{c@{\hspace{12pt}}}{200k steps $\downarrow$} & \multicolumn{2}{c@{}}{Invertibility $\downarrow$} \\
+    \cmidrule(r{12pt}){2-4}\cmidrule(r{12pt}){5-7}\cmidrule{8-9}
+    Run & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & $\Delta\lambda$ & $\Delta\vx$ \\
+    \midrule
+    \multicolumn{9}{@{}l}{\emph{Without exponential weights}} \\
+    \texttt{square-no-cycle}             & \textbf{0.727} & 0.765 & 0.369 & 0.809 & 0.606 & 0.260 & \phantom{00}0.95 & 0.255 \\
+    \texttt{square-cycle}                & 0.971 & 0.564 & \textbf{0.243} & 0.856 & \textbf{0.548} & \textbf{0.230} & \phantom{00}\textbf{0.62} & 0.194 \\
+    \texttt{triangle-no-cycle}           & 0.922 & 0.771 & 0.380 & 0.913 & 0.590 & 0.304 & 103.14 & 0.748 \\
+    \texttt{triangle-cycle}              & 0.973 & 0.637 & 0.377 & 0.791 & 0.916 & 0.599 & \phantom{00}0.84 & 0.205 \\
+    \midrule
+    \multicolumn{9}{@{}l}{\emph{With exponential weights}} \\
+    \texttt{square-no-cycle}             & 0.739 & 0.857 & 0.496 & \textbf{0.721} & 0.656 & 0.508 & \phantom{00}0.80 & 0.245 \\
+    \texttt{square-cycle}                & 0.972 & \textbf{0.550} & 0.273 & 0.915 & 0.706 & 0.305 & \phantom{00}0.63 & \textbf{0.193} \\
+    \texttt{triangle-no-cycle}$^\dagger$ & 0.932 & 0.734 & 0.318 & 0.838 & 0.585 & 0.261 & 108.25 & 0.723 \\
+    \texttt{triangle-cycle}              & 0.788 & 0.897 & 0.430 & 0.796 & 1.038 & 0.574 & \phantom{00}0.91 & 0.224 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Results on the test set after MALA-1024, and invertibility at 100k steps, with the best values in bold ($^\dagger$the original SCALLOP)}
+  \label{tab:cycle}
+\end{table}
+
+The best value of every distance comes from square sampling, at both 100k and 200k steps. More importantly, the jumps are now approximately invertible: the error in log-density falls from over $100$ to below $1$ with square sampling, cycle losses, or both.
+
+\subsection{Fine-tuning}
+\label{sec:fine-tuning}
+
+Invertible jumps allow us to correct the bias in the training data, which is large in \texttt{ace-a-nme}: shapes with a positive backbone torsion angle $\varphi$ make up $46\%$ of the training set, but only $0.7\%$ of the test set (Figure~\ref{fig:ramachandran}, top left). After 100k steps, we therefore fine-tune the models for 10k more, steering them towards the Boltzmann distribution with two tools:
+
+\begin{itemize}
+  \item \textbf{Importance weighting.} We multiply the consistency losses of each data point by its weight $w(\vx)$, so that shapes which are too frequent count less. Since $\vv_{\vphi}$ was trained on the same biased data, we also replace it in \eqref{eq:velocity-diag} by $\vx_1 - \vx_0$.
+  \item \textbf{Log-dispersion loss} \citep{schopmans2026}\textbf{.} If the model matches the Boltzmann distribution, $w(\vx)$ is the same for every $\vx$, so we penalise the variance of $\log w(\vx)$ over the data.
+\end{itemize}
+
+Both need the likelihood $q(\vx)$ of a given data point, rather than of a sample that we generated. Figure~\ref{fig:backward-jumps} shows how we obtain it. We jump from $\vx$ back to noise $\tilde{\vx}_0$, whose density is known, and add up the changes in log-density $\Delta_k$ along the way, so that
+\begin{equation}
+  \log q(\vx) = \log p_0(\tilde{\vx}_0) - (\Delta_1 + \Delta_2 + \Delta_3 + \Delta_4).
+  \label{eq:backward-density}
+\end{equation}
+This only works if the jumps are invertible, as otherwise $\tilde{\vx}_0$ is not the noise from which the model generates $\vx$. This is why we cannot fine-tune the original SCALLOP in this way.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=3.3cm, jump/.style={-{Stealth[length=7pt, width=6pt]}, line width=1.2pt, coral, shorten <=4pt, shorten >=4pt}]
+    \draw[line width=1pt, black!25] (0,0) -- (4,0);
+    \foreach \k in {1,...,4}
+      \draw[jump] (5-\k,0) to[out=120, in=60] node[above=1pt, black] {$\Delta_{\k}$} (4-\k,0);
+    \foreach \t in {1,2,3} \fill[black!45] (\t,0) circle (2.4pt);
+    \fill[teal] (0,0) circle (4pt) node[below=6pt, black] {Noise $\tilde{\vx}_0$};
+    \fill[coral] (4,0) circle (4pt) node[below=6pt, black] {Data point $\vx$};
+  \end{tikzpicture}
+  \caption{Jumping back to noise, with the change in log-density $\Delta_k$ of each jump}
+  \label{fig:backward-jumps}
+\end{figure}
+
+Fine-tuning \texttt{square-no-cycle} with exponential weights gives our best model by far. With only 10k extra steps, it beats every model in Table~\ref{tab:cycle} on all three distances, even those trained for 200k steps. Compared to the original SCALLOP, E-$W_2$ is $26\%$ lower, T-$W_2$ is $46\%$ lower and TICA-$W_2$ is $71\%$ lower (Table~\ref{tab:fine-tuning}). The bias is also largely gone (Figure~\ref{fig:ramachandran}, top): shapes with $\varphi > 0$ were four times too frequent, and are now close to the test set. However, this is a single run, and our five other fine-tuned runs only improved TICA-$W_2$.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}l@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
+    \toprule
+    & \multicolumn{3}{c@{\hspace{12pt}}}{Original SCALLOP $\downarrow$} & \multicolumn{3}{c@{\hspace{12pt}}}{\texttt{square-no-cycle} $\downarrow$} & \multicolumn{3}{c}{Fine-tuned $\downarrow$} \\
+    \cmidrule(r{12pt}){2-4}\cmidrule(r{12pt}){5-7}\cmidrule{8-10}
+    Peptide & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
+    \midrule
+    \texttt{ace-a-nme} & 0.932 & 0.734 & 0.318 & 0.739 & 0.857 & 0.496 & \textbf{0.688} & \textbf{0.216} & \textbf{0.170} \\
+    AAA                & 0.773 & \textbf{0.160} & 0.413 & \textbf{0.671} & 0.160 & \textbf{0.377} & 0.685 & 0.161 & 0.397 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Results on the two test sets after MALA-1024, all with exponential weights}
+  \label{tab:fine-tuning}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{ramachandran}
+  \caption{The torsion angles $\varphi$ and $\psi$ after MALA-1024, with the percentage of samples where $\varphi > 0$}
+  \label{fig:ramachandran}
+\end{figure}
+
+We then repeated the experiment on AAA, a larger peptide with $33$ atoms. As Table~\ref{tab:fine-tuning} shows, the fine-tuned model again beats the original SCALLOP in E-$W_2$ and T-$W_2$, with a similar TICA-$W_2$. This time, though, the gain comes from square sampling rather than from fine-tuning. The bias is now reversed: shapes with $\varphi > 0$ make up only $0.01\%$ of the training set, but $0.9\%$ of the test set, and neither model generates them (Figure~\ref{fig:ramachandran}, bottom).
 
 % =====================================================================
 \section{Future Work}
 \label{sec:future-work}
 % =====================================================================
 
-\todo{Complete later.}
+Our fine-tuning is off-policy: the model only learns from a fixed training set, so we can tell it which of the shapes it has already seen matter more, but never show it a new one. AAA is where this breaks down: shapes with $\varphi > 0$ are almost absent from its training set, so the model never learns that this region exists.
+
+We also trained two larger peptides, Ace-AAA-Nme ($42$ atoms) and AAAAAA ($63$ atoms). Their training sets are already close to their test sets (Figure~\ref{fig:ramachandran-larger}), so there is little bias to remove, and fine-tuning only improves E-$W_2$ (Table~\ref{tab:larger}).
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}l@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{\hspace{12pt}}ccc@{}}
+    \toprule
+    & \multicolumn{3}{c@{\hspace{12pt}}}{Original SCALLOP $\downarrow$} & \multicolumn{3}{c@{\hspace{12pt}}}{\texttt{square-no-cycle} $\downarrow$} & \multicolumn{3}{c}{Fine-tuned $\downarrow$} \\
+    \cmidrule(r{12pt}){2-4}\cmidrule(r{12pt}){5-7}\cmidrule{8-10}
+    Peptide & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ & E-$W_2$ & TICA-$W_2$ & T-$W_2$ \\
+    \midrule
+    Ace-AAA-Nme & 1.940 & \textbf{0.835} & \textbf{0.668} & 1.962 & 0.869 & 0.879 & \textbf{1.518} & 0.870 & 0.962 \\
+    AAAAAA      & 1.601 & \textbf{0.368} & \textbf{1.453} & 0.724 & 0.648 & 2.165 & \textbf{0.481} & 0.758 & 1.636 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Results on the two larger test sets after MALA-1024, all with exponential weights}
+  \label{tab:larger}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{ramachandran-larger}
+  \caption{The same plots for the two larger peptides}
+  \label{fig:ramachandran-larger}
+\end{figure}
+
+We plan to replace this with on-policy reinforcement learning, where the model learns from its own samples, rewarded by $\log w(\vx)$, which is high for shapes that it generates too rarely. This reward comes from the energy and not from the data, so the model is no longer limited by what it was shown, which may overcome the failure above. The challenge is to stop it from collapsing onto a few shapes. We will test this on the peptides above, then on larger ones.
 
 % =====================================================================
 \bibliographystyle{unsrtnat}
