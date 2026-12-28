@@ -18,8 +18,8 @@ import numpy as np
 # ---------- settings to tweak ----------
 # The figure is exactly as wide as its ink: LEFT of margin, the panels, then the colour bar and its
 # label (RIGHT). The report centres it, so no blank canvas may be left on either side.
-PANEL, GAP = 0.70, 0.07   # size of each panel and the space between them, in inches
-LEFT, RIGHT, TOP, BOTTOM = 0.80, 0.60, 0.15, 0.26   # RIGHT: colour bar, its labels, and as much blank as the left edge has
+PANEL, GAP = 0.69, 0.07   # size of each panel and the space between them, in inches
+LEFT, RIGHT, TOP, BOTTOM = 0.80, 0.60, 0.15, 0.28   # RIGHT: colour bar, its labels, and as much blank as the left edge has
 FONT = 10
 FIGURES = {"ramachandran": [("ace", r"\texttt{ace-a-nme}"), ("aaa", "AAA")],           # Section 5.2
            "ramachandran-larger": [("acea", "Ace-AAA-Nme"), ("a6", "AAAAAA")]}          # Future Work
@@ -34,7 +34,7 @@ plt.rcParams.update({
     "font.family": "serif", "font.size": FONT, "axes.titlesize": FONT - 1, "axes.labelsize": FONT,
     "xtick.labelsize": FONT - 2, "ytick.labelsize": FONT - 2, "text.color": INK, "axes.labelcolor": INK,
     "axes.edgecolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED, "axes.linewidth": 0.6,
-    "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2, "ytick.major.size": 2})
+    "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2, "ytick.major.size": 2, "xtick.major.pad": 2})
 
 WIDTH = LEFT + len(COLUMNS) * (PANEL + GAP) + RIGHT
 
@@ -63,7 +63,7 @@ for name, ROWS in FIGURES.items():
          if i == 0:
              ax.set_title(title, pad=3)
          if i == len(ROWS) - 1:
-             ax.set_xlabel(r"$\varphi$", labelpad=0)
+             ax.set_xlabel(r"$\varphi$", labelpad=-1)
          else:
              ax.tick_params(labelbottom=False)
          if j == 0:
